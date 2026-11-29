@@ -30,9 +30,9 @@ export async function askCatechism(question: string): Promise<Answer> {
   const hits = ms.search([...terms, ...terms.flatMap((t) => SIMILAR[t] ?? [])].join(' '));
   let need = terms.length >= 2 ? Math.max(2, Math.ceil(terms.length * 0.6)) : 1;
   while (need > 1 && !hits.some((h) => h.terms.length >= need)) need--;
-  // paragraphs that match more of the words actually asked come before ones that only match look-alike words (stable: ties keep the search order)
+  // paragraphs that match more of the words actually asked come before ones that only match look-alike words (the sort is stable, so ties keep the search order)
   const asked = (h: { terms: string[] }) => terms.filter((t) => h.terms.includes(t)).length;
-  const paras = hits.filter((h) => h.terms.length >= need).map((h, i) => ({ h, i })).sort((a, b) => asked(b.h) - asked(a.h) || a.i - b.i).map((x) => x.h).slice(0, 8).map((h) => ({ n: h.id as number, text: String(h.t), matched: h.terms.length }));
+  const paras = hits.filter((h) => h.terms.length >= need).sort((a, b) => asked(b) - asked(a)).slice(0, 8).map((h) => ({ n: h.id as number, text: String(h.t), matched: h.terms.length }));
   if (glossary) {
     // the paragraph that treats the named term comes first
     const first = (await cccRange(glossary.ccc, glossary.ccc))[0];
