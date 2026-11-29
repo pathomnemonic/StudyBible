@@ -122,7 +122,7 @@ export default function SharePage() {
       if (!live) return;
       if (!vs.length) return setVerse(null), setErr('That passage is not in this translation.');
       const base = location.href.split('#')[0];
-      setVerse({ text: vs.map((v) => v.text).join(' '), label: formatRef(anchor ? ref : p!.ok ? p!.refs[0].ref : ref, { noDual: true }), edName: ed.shortName, link: `${base}#${readerPath(ed, ref)}` });
+      setVerse({ text: vs.map((v) => v.text).join(' '), label: formatRef(anchor ? ref : p!.ok ? p!.refs[0].ref : ref, { noDual: true }), edName: ed?.shortName, link: `${base}#${readerPath(ed, ref)}` });
     })();
     return () => {
       live = false;

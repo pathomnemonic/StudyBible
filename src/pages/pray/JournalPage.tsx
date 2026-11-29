@@ -25,7 +25,13 @@ export default function JournalPage() {
   const save = async () => {
     if (!edit) return;
     const body = edit.body.trim();
-    if (!body && !edit.title) return setEdit(null);
+    if (!body && !edit.title) {
+      // a new entry with nothing in it is simply dropped; an existing one is only removed if the person says so, never silently
+      if (!edit.id) return setEdit(null);
+      if (!confirm('This entry is empty now. Delete it?')) return;
+      await db.journal.delete(edit.id);
+      return setEdit(null);
+    }
     const rec = { ...edit, updatedAt: Date.now() };
     const saved = beginSave(`journal:${edit.id ?? 'new'}`);
     if (edit.id) await db.journal.put(rec);

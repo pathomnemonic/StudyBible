@@ -220,7 +220,7 @@ function Review({ cards, mode, onDone }: { cards: MemoryCard[]; mode: Mode; onDo
         <h1 style={{ margin: 0 }}>{label}</h1>
         <button className="btn small ghost" onClick={onDone}>End session</button>
       </div>
-      <p className="muted small">{queue.length} left · {ed.shortName}</p>
+      <p className="muted small">{queue.length} left · {ed?.shortName}</p>
       <div className="card" style={{ minHeight: 160 }}>
         {!verseText && <p className="muted">Loading…</p>}
         {verseText && mode === 'recall' && (revealed ? <p className="verse-card">{verseText}</p> : <p className="muted">Say the verse from memory, then reveal it.</p>)}

@@ -52,7 +52,8 @@ export default function ChainPage() {
     if (chain.includes(w)) { setMsg('Already used'); return; }
     setChain((c) => [...c, w]); setText(''); setMsg('');
   };
-  const hint = () => { if (!best) return; const at = best.indexOf(last); const nxt = at >= 0 ? best[at + 1] : best[1]; setHints((h) => h + 1); setMsg(`Try ${nxt?.toUpperCase()}`); };
+  const hint = () => { if (!best || !words) return; const at = best.indexOf(last); const nxt = at >= 0 ? best[at + 1] : shortest(last, to, words)?.[1]; // off the shortest route: find the way on from where you are
+    if (!nxt) { setMsg('No way on from here: step back'); return; } setHints((h) => h + 1); setMsg(`Try ${nxt?.toUpperCase()}`); };
   const another = () => { setDaily(false); setN((x) => (x + 1 + Math.floor(Math.random() * (LADDERS.length - 1))) % LADDERS.length); };
   const shareText = () => `Jacob’s Ladder ${daily ? '#' + dayIndex() : 'practice'} 🪜 ${steps} step${steps === 1 ? '' : 's'} (best ${par})${hints ? ` · ${hints} hint${hints > 1 ? 's' : ''}` : ''}\n${chain.map((_, i) => (i === 0 ? '⬜' : i <= par ? '🟨' : '🟫')).join('')}`;
 

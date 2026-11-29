@@ -43,7 +43,7 @@ export default function WidgetPage() {
       <section className="card">
         <p className="muted small" style={{ margin: 0 }}>Verse of the day</p>
         <blockquote style={{ margin: '8px 0', fontFamily: 'var(--font-serif)', fontSize: '1.15rem', lineHeight: 1.6 }}>{v?.text ?? '…'}</blockquote>
-        <p className="muted small" style={{ margin: 0 }}>{v?.label} ({ed.shortName})</p>
+        <p className="muted small" style={{ margin: 0 }}>{v?.label} ({ed?.shortName})</p>
       </section>
       <section className="card">
         <p style={{ margin: 0 }}><Link to="/memorize">{due ? `${due} verse${due === 1 ? '' : 's'} to review` : 'Nothing to review right now'}</Link></p>

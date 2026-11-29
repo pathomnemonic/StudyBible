@@ -7,9 +7,13 @@ import BiayChoice from './BiayChoice';
 
 const DONE = 'sb:tour';
 const STEP = 'sb:tourStep';
+/** the step itself, not only its number: the list can change between visits (a step that depends on an answer or the screen size comes and goes) */
+const STEP_KEY = 'sb:tourStepKey';
+const keyOf = (s: { text: string }) => s.text.slice(0, 40);
 /** True once the reader has finished or left the tour, or went through the older setup: they are never shown it again. */
 export const tourSeen = () => { try { return localStorage.getItem('sb:tour') === '1' || !!localStorage.getItem('sb:welcomed') || !!localStorage.getItem('sb:setup') || localStorage.getItem('sb:intro') === '1'; } catch { return true; } };
 const get = (k: string) => { try { return localStorage.getItem(k); } catch { return null; } };
+const lsGet = get; // the component below has its own `get` (editions)
 const put = (k: string, v: string) => { try { localStorage.setItem(k, v); } catch { /* private mode */ } };
 
 interface Step {
@@ -133,16 +137,25 @@ export default function Tour() {
   const { editions, get } = useEditions();
   const readerEd = get(settings.defaultEdition === 'vulgate' ? 'dra' : settings.defaultEdition) ?? editions[0];
   const steps = STEPS.map((s) => (s.route && s.route.startsWith('/read/') ? { ...s, route: `/read/${readerEd?.id ?? 'webc'}/JHN/6` } : s)).filter((s) => (!s.wide || wide) && (!s.narrow || !wide) && (!s.when || s.when()));
+  // find the step the person was on by what it says, once the list is known, so a changed list does not drop them into a different step
+  const restored = useRef(false);
+  useEffect(() => {
+    if (restored.current) return;
+    restored.current = true;
+    const key = lsGet(STEP_KEY);
+    const at = key ? steps.findIndex((x) => keyOf(x) === key) : -1;
+    if (at >= 0 && at !== i) setI(at);
+  }, []); // eslint-disable-line react-hooks/exhaustive-deps
   const step = steps[Math.min(i, steps.length - 1)];
   const last = i >= steps.length - 1;
   const done = useCallback(() => { put(DONE, '1'); put(STEP, '0'); put('sb:whatsNew', '2026-10b'); put('sb:welcomed', '1'); put('sb:setup', '2'); updateSettings({ onboarded: true }); setOn(false); }, []);
-  const go = useCallback((n: number) => { if (steps[i]?.closePanel) document.body.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true })); const k = Math.max(0, n); if (k >= steps.length) return done(); setI(k); put(STEP, String(k)); }, [steps, i, done]);
+  const go = useCallback((n: number) => { if (steps[i]?.closePanel) document.body.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true })); const k = Math.max(0, n); if (k >= steps.length) return done(); setI(k); put(STEP, String(k)); if (steps[k]) put(STEP_KEY, keyOf(steps[k])); }, [steps, i, done]);
 
   useEffect(() => { if (on) step.prep?.(); }, [on, i]); // eslint-disable-line react-hooks/exhaustive-deps
   // the tour is the introduction: hold back the one-time sound tip so it does not cover the screen
   useEffect(() => { if (on) updateSettings({ ambienceTipSeen: true }); }, [on]);
   useEffect(() => {
-    const h = () => { setI(0); put(STEP, '0'); put(DONE, '0'); setOn(true); nav('/today'); };
+    const h = () => { setI(0); put(STEP, '0'); put(STEP_KEY, ''); put(DONE, '0'); setOn(true); nav('/today'); };
     window.addEventListener('studybible:tour', h);
     return () => window.removeEventListener('studybible:tour', h);
   }, [nav]);

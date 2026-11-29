@@ -1,3 +1,4 @@
+import { isoToday } from '../lib/day';
 import { useId, useState } from 'react';
 import { download } from '../db/ops';
 import { copyText } from '../lib/clipboard';
@@ -27,7 +28,7 @@ export default function MovePlace() {
       <h3>Move my place</h3>
       <p className="muted small">Changing phones? This carries your reading plan position, memorized verses, Slow Bible progress, passport stamps, game streaks and trophies, stickers, favorite days and setup choices. No account. It does not hold notes or highlights: use the full backup file for those.</p>
       <div className="btn-row">
-        <button className="btn primary" onClick={async () => { const p = await collectPlace(); download(`studybible-place-${new Date().toISOString().slice(0, 10)}.json`, JSON.stringify(p)); say('Saved. Open the same page on your new device and choose this file.'); }}>Save my place as a file</button>
+        <button className="btn primary" onClick={async () => { const p = await collectPlace(); download(`studybible-place-${isoToday()}.json`, JSON.stringify(p)); say('Saved. Open the same page on your new device and choose this file.'); }}>Save my place as a file</button>
         <button className="btn" onClick={async () => { const c = await placeToCode(await collectPlace()); setCode(c); say(''); }}>Make a code to copy</button>
       </div>
       {code && (

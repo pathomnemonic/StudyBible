@@ -38,7 +38,7 @@ export default function YearPage() {
   const max = Math.max(1, ...(s?.perMonth ?? [1]));
   const cards: [string, string | number, string][] = s && data ? [
     ['Chapters read to the end', s.chapters, `${s.opened} chapter${s.opened === 1 ? '' : 's'} opened in all`],
-    ['Days with reading or study', s.days, `of ${year === now ? Math.max(1, Math.ceil((Date.now() - from) / 864e5)) : 365} so far`],
+    ['Days with reading or study', s.days, `of ${year === now ? Math.max(1, Math.ceil((Date.now() - from) / 864e5)) : new Date(year, 1, 29).getMonth() === 1 ? 366 : 365} so far`],
     ['Hours listened', s.hours, `${s.finished} episode${s.finished === 1 ? '' : 's'} played to the end`],
     ['Notes written or edited', data.notes, `${data.highlights} highlights`],
     ['Journal and prayer entries', data.journal, 'saved in your journal'],

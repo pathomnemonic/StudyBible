@@ -32,12 +32,17 @@ export default function NextChapters({ editionId, chapters, lang, book, chapter,
     busy.current = true;
     try {
       let b = last.book, c = last.chapter + 1;
-      if (c > (chapters[b] ?? 0)) { const nb = adjacentBook(b, 1); if (!nb) { setDone(true); return; } b = nb.id; c = 1; }
-      const d = await getBookText(editionId, b);
-      const ch = d.chapters[c - 1];
-      if (!ch) { setDone(true); return; }
-      const red = redLetters ? await jesusWords(editionId, b, c).catch(() => null) : null;
-      setList((l) => [...l, { book: b, chapter: c, data: ch, red }]);
+      // a book this translation lacks, or one that fails to load, is skipped: the scroll goes on to the next book instead of ending
+      for (let tries = 0; tries < 6; tries++) {
+        if (c > (chapters[b] ?? 0)) { const nb = adjacentBook(b, 1); if (!nb) { setDone(true); return; } b = nb.id; c = 1; continue; }
+        let ch;
+        try { ch = (await getBookText(editionId, b)).chapters[c - 1]; } catch { ch = undefined; }
+        if (!ch) { const nb = adjacentBook(b, 1); if (!nb) { setDone(true); return; } b = nb.id; c = 1; continue; }
+        const red = redLetters ? await jesusWords(editionId, b, c).catch(() => null) : null;
+        setList((l) => [...l, { book: b, chapter: c, data: ch, red }]);
+        return;
+      }
+      setDone(true);
     } catch { setDone(true); } finally { busy.current = false; }
   };
 

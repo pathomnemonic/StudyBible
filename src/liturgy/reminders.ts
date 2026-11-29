@@ -10,8 +10,10 @@ import { verseForDay } from '../study/verseOfDay';
  */
 const timers = new Map<string, number>();
 
-function next(time: string): number {
+/** Milliseconds until the next HH:MM, or NaN for a time that is not one (an empty saved time must not arm a timer that fires at once and re-arms in a loop). */
+export function next(time: string): number {
   const [h, m] = time.split(':').map(Number);
+  if (!/^\d{1,2}:\d{2}$/.test(time) || h > 23 || m > 59) return NaN;
   const now = new Date();
   const t = new Date(now);
   t.setHours(h, m, 0, 0);
@@ -34,12 +36,14 @@ async function deliver(id: string, text: string) {
 function arm(id: string, time: string, body: () => string) {
   const old = timers.get(id);
   if (old) clearTimeout(old);
+  const wait = next(time);
+  if (wait !== wait) return;
   timers.set(
     id,
     window.setTimeout(() => {
       void deliver(id, body());
       arm(id, time, body);
-    }, next(time)),
+    }, wait),
   );
 }
 

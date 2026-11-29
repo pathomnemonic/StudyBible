@@ -98,7 +98,7 @@ export default function SessionPage() {
   return (
     <div className="page">
       <h1>Read with the Church</h1>
-      <p className="muted small">{source} · {formatRef(ref, { noDual: true })} · {ed.shortName}</p>
+      <p className="muted small">{source} · {formatRef(ref, { noDual: true })} · {ed?.shortName}</p>
       <ol className="steps" aria-label="Session steps">
         {STEPS.map((l, i) => <li key={l} className={i === step ? 'on' : i < step ? 'done' : ''} aria-current={i === step ? 'step' : undefined}>{l}</li>)}
       </ol>
@@ -108,7 +108,7 @@ export default function SessionPage() {
             <h2 className="card-title">Open</h2>
             <p>Take a breath and ask for the Spirit’s help. Pray in your own words, or with the psalmist:</p>
             <blockquote className="verse-card">{open || '…'}</blockquote>
-            <p className="muted small">Psalm 119:18 ({ed.shortName})</p>
+            <p className="muted small">Psalm 119:18 ({ed?.shortName})</p>
           </>
         )}
         {step === 1 && (
@@ -156,7 +156,7 @@ export default function SessionPage() {
             <h2 className="card-title">Pray</h2>
             <p>Respond to what you have heard, in your own words. Close with the prayer Jesus gave:</p>
             <blockquote className="verse-card">{ourFather || '…'}</blockquote>
-            <p className="muted small">Matthew 6:9–13 ({ed.shortName})</p>
+            <p className="muted small">Matthew 6:9–13 ({ed?.shortName})</p>
             <div className="row">
               <button className="btn primary" onClick={save}>Save my reflection</button>
               <Link className="btn" to="/today">Back to Today</Link>

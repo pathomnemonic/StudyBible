@@ -11,6 +11,15 @@ const epOf = (a: UserAudio): BiayEpisode => ({ id: `ua:${a.id}`, day: null, year
 const duration = (blob: Blob) => new Promise<number | undefined>((res) => { const u = URL.createObjectURL(blob); const a = new Audio(); a.preload = 'metadata'; a.onloadedmetadata = () => { URL.revokeObjectURL(u); res(Number.isFinite(a.duration) ? Math.round(a.duration) : undefined); }; a.onerror = () => { URL.revokeObjectURL(u); res(undefined); }; a.src = u; });
 
 /** Audiobooks and talks from the reader's own files. They stay in this browser and play in the bottom player like everything else. */
+/** Removing a file also removes its listening progress and its place in the queue, so nothing is left pointing at audio that is gone. */
+const removeAudio = async (ids: string[]) => {
+  const eps = new Set(ids.map((id) => `ua:${id}`));
+  await db.userAudio.bulkDelete(ids);
+  await db.episodeProgress.bulkDelete([...eps]);
+  const q = await db.queue.filter((x) => eps.has(x.episodeId)).primaryKeys();
+  if (q.length) await db.queue.bulkDelete(q);
+};
+
 export default function MyAudio() {
   const files = useLiveQuery(() => db.userAudio.orderBy('addedAt').toArray(), []) ?? [];
   const progress = useLiveQuery(() => db.episodeProgress.toArray(), []) ?? [];
@@ -54,11 +63,11 @@ export default function MyAudio() {
             <div className="row between"><strong>{name}</strong><span className="muted small">{list.length} part{list.length === 1 ? '' : 's'} · {heard} heard</span></div>
             <div className="row" style={{ gap: 8, margin: '6px 0' }}>
               <button className="btn small primary" onClick={() => { const next = list.findIndex((f) => !done.get(`ua:${f.id}`)?.completed); void playAll(name, Math.max(0, next)); }}>{heard ? 'Continue' : '▶ Play'}</button>
-              <button className="btn small ghost" onClick={async () => { if (confirm(`Remove “${name}” from this device?`)) { await db.userAudio.bulkDelete(list.map((f) => f.id)); await db.episodeProgress.bulkDelete(list.map((f) => `ua:${f.id}`)); } }}>Remove all</button>
+              <button className="btn small ghost" onClick={async () => { if (confirm(`Remove “${name}” from this device?`)) await removeAudio(list.map((f) => f.id)); }}>Remove all</button>
             </div>
             <ol className="list">{list.map((f, i) => { const p = done.get(`ua:${f.id}`); return (
               <li key={f.id} className="row between"><span style={{ minWidth: 0 }}>{f.title}<span className="muted small"> · {f.secs ? fmtDuration(f.secs) : `${(f.size / 1e6).toFixed(1)} MB`}{p?.completed ? ' · ✓ heard' : p && p.position > 20 ? ` · stopped at ${Math.floor(p.position / 60)} min` : ''}</span></span>
-                <span><button className="icon-btn" aria-label={`Play ${f.title}`} onClick={() => playAll(name, i)}>▶</button><button className="icon-btn" aria-label={`Remove ${f.title}`} onClick={() => confirm(`Remove ${f.title}?`) && db.userAudio.delete(f.id)}>✕</button></span></li>); })}</ol>
+                <span><button className="icon-btn" aria-label={`Play ${f.title}`} onClick={() => playAll(name, i)}>▶</button><button className="icon-btn" aria-label={`Remove ${f.title}`} onClick={() => confirm(`Remove ${f.title}?`) && removeAudio([f.id])}>✕</button></span></li>); })}</ol>
           </section>
         );
       })}

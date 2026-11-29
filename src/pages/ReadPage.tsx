@@ -835,7 +835,7 @@ export default function ReadPage() {
                 </div>
               ) : null;
             })()}
-            {!settings.scriptureOnly && <ChapterCompanion book={bk.id} anchorChapters={anchorChapters} chapterRef={chapterRef} />}
+            {!settings.scriptureOnly && <ChapterCompanion book={bk.id} anchorChapters={anchorChapters} chapterRef={chapterRef} edition={edition} nativeChapter={chNum} />}
             {chNum === 1 && bookInfo && <div className="notice info"><strong>{bk.name}.</strong> {bookInfo.intro}</div>}
             {psalmDual && <div className="subtitle">Hebrew / English numbering: Psalm {psalmDual}</div>}
             {bk.id === 'PSA' && edition.scheme === 'english' && anchorChapters[0] !== chNum && <div className="subtitle">Vulgate (Douay) numbering: Psalm {anchorChapters.join('–')}</div>}

@@ -1,3 +1,4 @@
+import { isoToday } from './day';
 import { useEffect, useState } from 'react';
 import { AUTO_TABLES, KEYED_TABLES, db } from '../db/db';
 import { download, exportAll, importAll } from '../db/ops';
@@ -47,7 +48,7 @@ export async function restoreSnapshot(key: string): Promise<number> {
 export async function saveBackupFile(): Promise<'shared' | 'downloaded'> {
   const snapshotAt = Date.now();
   const json = await exportAll(snapshotAt);
-  const name = `studybible-backup-${new Date().toISOString().slice(0, 10)}.json`;
+  const name = `studybible-backup-${isoToday()}.json`;
   let how: 'shared' | 'downloaded' = 'downloaded';
   try {
     const file = new File([json], name, { type: 'application/json' });
