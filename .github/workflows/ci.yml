@@ -70,7 +70,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        shard: ['1/3', '2/3', '3/3'] # the 21 checks split across three runners
+        shard: ['1/5', '2/5', '3/5', '4/5', '5/5'] # the 98 checks split across five runners
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4

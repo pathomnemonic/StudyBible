@@ -102,7 +102,10 @@ function BiayListen() {
 
   /** Marks days 1..n finished (every release's episode for each day) and moves the plan to day n+1. */
   const markThrough = async (n: number) => {
-    for (let d = 1; d <= n; d++) for (const e of biay.releases.get(d) ?? [biay.dayEpisode.get(d)].filter(Boolean) as BiayEpisode[]) await setPlayed(e.id, true, e.duration ?? undefined);
+    // every episode of days 1 to n, marked in batches: one at a time this took minutes on a slow device
+    const eps: BiayEpisode[] = [];
+    for (let d = 1; d <= n; d++) eps.push(...(biay.releases.get(d) ?? [biay.dayEpisode.get(d)].filter(Boolean) as BiayEpisode[]));
+    for (let i = 0; i < eps.length; i += 30) await Promise.all(eps.slice(i, i + 30).map((e) => setPlayed(e.id, true, e.duration ?? undefined)));
     const cur = await db.planProgress.get('biay');
     const done = [...new Set([...(cur?.done ?? []), ...Array.from({ length: n }, (_, i) => i)])];
     await startPlan('biay', { restart: true, done, offsetDays: n });

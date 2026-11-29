@@ -16,7 +16,8 @@ for (const vp of [{ width: 390, height: 844 }, { width: 1280, height: 800 }]) {
   for (let n = 0; n < 40; n++) {
     await p.waitForTimeout(700);
     const label = await p.evaluate(() => document.querySelector('[class*=tour] .tour-text, [class*=tour] p')?.textContent ?? '');
-    if (/Take this tour again/.test(label)) { finished = true; break; }
+    // the last step is the one with a Done button (it is titled "That is all you need")
+    if (await p.locator('.tour-layer button:has-text("Done")').count()) { finished = true; break; }
     // a "Tap X" step names a tab: that tab must be visible and not covered
     const m = /^Tap (Media|Read|Pray|Learn|You|Bible)\.$/.exec(label.trim());
     if (m) {

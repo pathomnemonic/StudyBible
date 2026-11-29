@@ -24,6 +24,12 @@
 
 
 
+## 43 browser checks now run in CI; five stale checks fixed; two small app fixes
+
+Forty-three e2e checks existed but ran nowhere in CI. I ran them all against a built app (the first run found the start-up crash fixed just before). Those that pass are now in `e2e/run-all.mjs`, CI is split over five runners instead of three, and `tests/e2eList.test.ts` fails if a check file is neither in the list nor excluded with a reason. Left out with reasons: fit and todayfit (assert that Learn, Listen and Today never scroll on small phones, which is no longer true by design), the four that run longer than two and a half minutes (combos, links, monkey, verify), and those that start their own servers. Fixed because the check, not the app, was out of date: tour (the last step is the Done step), yearstats (the first card counts chapters read to the end; the opened count is in its caption), bibletab and welcome (the companion and the highlight ring appear a moment after the text), glossary ("purgatory" finds Purgatory and Purification), ideas1 (the doctrine ladder renders rungs), tabs (the Release control opens from the Filters button), episodes (waits for the catch-up to finish), and ask (a named term's paragraph is shown first by design). pray, rsv2ce and videoshorts no longer write screenshots to /tmp.
+
+Two real fixes found on the way. Asking the Catechism a question with a word ending in -ss ("confess") reduced it to "confes", so its look-alike words (penance, absolution) were never searched; the reduction now keeps -ss words whole and paragraphs that match more of the asked words come first. "Mark days 1 to N finished" in Bible in a Year marked episodes one at a time, minutes on a slow device; it now works in batches.
+
 ## Fix: the app crashed on load (Tour read a variable before it existed)
 
 Since the tour change (#93) the whole app failed to start in a production build: `Tour` reads its saved step in a `useState` initialiser, but #93 added a local `get` (from the editions hook) later in the same function, which shadows the storage helper of the same name, so the initialiser touched `get` before it was set ("Cannot access 'get' before initialization"). Every page showed nothing. Found while running the browser checks that CI does not run; the one-line fix reads the saved step through the storage helper under its own name. `e2e/smoke.mjs` (72 routes) passes again.

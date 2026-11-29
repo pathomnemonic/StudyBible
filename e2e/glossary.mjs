@@ -11,7 +11,8 @@ await p.goto(`${BASE}/#/study/glossary`); await p.waitForSelector('.glossary li'
 const n = await p.locator('.glossary li').count();
 if (n < 50) fail(`glossary should list many terms, got ${n}`);
 await p.fill('input[aria-label="Find a term"]', 'purgatory');
-if ((await p.locator('.glossary li').count()) !== 1) fail('searching should narrow to one term');
+const hits = await p.locator('.glossary li').count();
+if (hits < 1 || hits > 3 || !/^Purgatory/.test((await p.locator('.glossary li').first().innerText()).trim())) fail(`searching should narrow to a few terms led by Purgatory, got ${hits}`);
 // select the term's name in the page text and expect the Define button
 await p.evaluate(() => { const s = document.querySelector('.glossary li strong'); const r = document.createRange(); r.selectNodeContents(s); const sel = getSelection(); sel.removeAllRanges(); sel.addRange(r); });
 await p.waitForSelector('.glossary-pop button:has-text("Define")', { timeout: 4000 }).catch(() => fail('selecting Purgatory should offer Define'));

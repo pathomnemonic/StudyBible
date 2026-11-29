@@ -14,7 +14,7 @@ await p.click('.picker-here .ed-switch button[title*="Revised Standard"]'); awai
 const txt = await p.locator('main').innerText();
 if (!/only-begotten Son/.test(txt)) fail('John 3:16 not in RSV wording: ' + txt.slice(0, 300));
 if (!/Ignatius|RSV-2CE/.test(await p.locator('body').innerText())) fail('attribution not shown');
-await p.screenshot({ path: '/tmp/rsv-reader.png' });
+if (process.env.SHOTS) await p.screenshot({ path: `${process.env.SHOTS}/rsv-reader.png` }); // only when a folder is named, never to /tmp
 // a deuterocanonical book and a Psalm load too
 for (const r of ['WIS/3', 'PSA/23', 'REV/22']) { await p.goto(`${BASE}/#/read/rsv2ce/${r}`); await p.waitForTimeout(900); if ((await p.locator('main').innerText()).length < 200) fail('empty ' + r); }
 if (errs.length) fail(errs.join('; '));

@@ -18,7 +18,7 @@ for (const [vw, vh, tag] of [[1280, 900, 'wide'], [390, 800, 'narrow']]) {
   await over('devotions');
   if ((await p.locator('.mystery-strip img').count()) < 5) { await p.waitForTimeout(800); }
   if ((await p.locator('.mystery-strip img').count()) < 5) fail(`${tag} mystery pictures missing`);
-  await p.screenshot({ path: `/tmp/claude-0/pray-home-${tag}.png` });
+  if (process.env.SHOTS) await p.screenshot({ path: `${process.env.SHOTS}/pray-home-${tag}.png` }); // only when a folder is named, never to /tmp
 
   // Rosary: pray the first decade
   await p.goto(`${BASE}/#/pray/devotions/rosary?set=joyful`);
@@ -31,7 +31,7 @@ for (const [vw, vh, tag] of [[1280, 900, 'wide'], [390, 800, 'narrow']]) {
   if (!/first joyful mystery: The Annunciation/i.test(await title())) fail(`expected first mystery, got ${await title()}`);
   await p.waitForSelector('.rosary-art img');
   await p.waitForSelector('.reading-block .reading-text', { timeout: 8000 }).catch(() => fail('mystery scripture did not load'));
-  await p.screenshot({ path: `/tmp/claude-0/pray-rosary-${tag}.png` });
+  if (process.env.SHOTS) await p.screenshot({ path: `${process.env.SHOTS}/pray-rosary-${tag}.png` }); // only when a folder is named, never to /tmp
   await primary.click(); // Our Father
   for (let n = 0; n < 11; n++) await primary.click(); // into the ten Hail Marys and past the last one
   if (!/Glory Be/i.test(await title())) fail(`expected Glory Be after ten Hail Marys, got ${await title()}`);
@@ -70,7 +70,7 @@ for (const [vw, vh, tag] of [[1280, 900, 'wide'], [390, 800, 'narrow']]) {
   await p.waitForSelector('.rosary-audio');
   if (!/Creedal/.test(await p.locator('.rosary-audio').innerText())) fail('recording panel should credit Creedal');
   await over('rosary audio');
-  await p.screenshot({ path: `/tmp/claude-0/pray-audio-${tag}.png` });
+  if (process.env.SHOTS) await p.screenshot({ path: `${process.env.SHOTS}/pray-audio-${tag}.png` }); // only when a folder is named, never to /tmp
 
   // Divine Mercy
   await p.goto(`${BASE}/#/pray/devotions/divine-mercy`);

@@ -8,7 +8,8 @@ await ctx.addInitScript(() => { localStorage.setItem('sb:setup', '2'); localStor
 const p = await ctx.newPage();
 const errs = []; p.on('pageerror', (e) => errs.push(e.message));
 await p.goto(`${BASE}/#/read/webc/LUK/8`); await p.waitForSelector('.chapter-companion summary');
-await p.click('.chapter-companion summary');
+// the companion opens by itself once it has something to show; if it has not after a few seconds, open it by hand
+if (!(await p.waitForSelector('.cc-body .chip', { timeout: 6000 }).then(() => true, () => false))) await p.click('.chapter-companion summary');
 await p.waitForSelector('.cc-body .chip', { timeout: 15000 }).catch(() => fail('Luke 8 should have connections (parallels, places, Mass, key verses)'));
 const txt = await p.locator('.cc-body').innerText();
 if (!/Connected|Where|Read at Mass|Key verses/.test(txt)) fail(`companion empty: ${txt}`);

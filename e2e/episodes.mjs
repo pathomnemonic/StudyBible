@@ -15,7 +15,8 @@ for (const vp of [{ width: 390, height: 800 }, { width: 1280, height: 800 }]) {
   await p.click('.year-bar button[aria-label="More"]'); await p.click('[role=menuitem]:has-text("Catch up")');
   await p.fill('input[aria-label="Last day finished"]', '280');
   await p.click('button:has-text("Mark days 1 to 280 finished")');
-  await p.waitForTimeout(1200);
+  // marking 280 days takes a moment: wait until the list has moved on rather than for a fixed time
+  await p.waitForFunction(() => /Day 281\b/.test(document.querySelector('ul.list li')?.textContent ?? ''), null, { timeout: 40000 }).catch(() => {});
   const first = await p.locator('ul.list li').first().innerText();
   if (!/Day 281\b/.test(first)) fail(`after catching up the list should start at day 281, got: ${first.slice(0, 60)}`);
   // player: play the first episode, then make sure nothing important sits under it

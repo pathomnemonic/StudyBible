@@ -32,6 +32,7 @@ for (const vp of [{ width: 390, height: 800 }, { width: 1280, height: 800 }]) {
   await p.waitForSelector('[role="tablist"][aria-label="Episodes"]', { timeout: 15000 });
   if (await p.locator('[role="tablist"][aria-label="Episodes"]').count() !== 1) fail('listen should have exactly one view switcher');
   await p.locator('[role="tablist"] button:has-text("All days")').click();
+  await p.click('.fb-btn'); // the controls open under the search box from the Filters button
   await p.waitForSelector('select[aria-label="Release year"]', { timeout: 15000 }); // the plan can be changed (release year) from the plan view
   await ctx.close();
 }

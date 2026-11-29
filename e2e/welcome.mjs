@@ -21,13 +21,13 @@ for (const vp of [{ width: 390, height: 800 }, { width: 1280, height: 800 }]) {
   if (!/Today/.test(await card())) fail('first step is Today');
   await next();
   await p.waitForFunction(() => /top bar has five buttons/.test(document.querySelector('.tour-card')?.textContent ?? ''), null, { timeout: 8000 }).catch(() => fail('top bar step'));
-  if (!(await p.locator('.tour-ring').count())) fail('ring around the top bar');
+  if (!(await p.waitForSelector('.tour-ring', { timeout: 8000 }).then(() => true, () => false))) fail('ring around the top bar'); // the ring follows the highlighted thing a moment after the text
   await next();
   await p.waitForSelector('.v[data-v="51"] .vn'); await p.waitForTimeout(500);
   if (!/little number beside verse 51/.test(await card())) fail('verse number step');
   await p.click('.v[data-v="51"] .vn');
   await p.waitForFunction(() => /Church Fathers and saints, in their own words/.test(document.querySelector('.tour-card')?.textContent ?? ''), null, { timeout: 10000 }).catch(() => fail('saints step'));
-  if (!(await p.locator('.tour-ring').count())) fail('ring around the saints section');
+  if (!(await p.waitForSelector('.tour-ring', { timeout: 8000 }).then(() => true, () => false))) fail('ring around the saints section'); // the ring follows the highlighted thing a moment after the text
   await next();
   await p.waitForFunction(() => /Tap Year/.test(document.querySelector('.tour-card')?.textContent ?? ''), null, { timeout: 8000 }).catch(() => fail('Year step'));
   await p.click('[role=tab]:has-text("Year")');

@@ -9,5 +9,5 @@ if (await p.locator('.vid.short').count()) { console.error('FAIL a Short is in t
 await p.locator('button, a', { hasText: /^All videos/ }).first().click(); await p.waitForTimeout(900);
 await p.locator('select[aria-label*="reator" i], select').first().selectOption({ index: 0 }).catch(() => {});
 if ((await p.locator('.vid.short .vid-short').count()) < 1) { console.error('FAIL Shorts are not marked in All videos'); process.exit(1); }
-await p.screenshot({ path: '/tmp/s-vid.png' });
+if (process.env.SHOTS) await p.screenshot({ path: `${process.env.SHOTS}/s-vid.png` }); // only when a folder is named, never to /tmp
 await b.close(); console.log('videoshorts ok');

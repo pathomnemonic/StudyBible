@@ -6,6 +6,12 @@ import { parseShard } from './lib/config.mjs';
 const CHECKS = [
   'smoke', 'deepwaters', 'deepwaterslock', 'newroutes', 'notfound', 'versenote', 'xref', 'dataflow', 'parallel', 'crosslinks', 'passportgo', 'bigquestions',
   'deeplink', 'collections', 'review', 'datahealth', 'studytools', 'videoshorts', 'videoresume', 'offline', 'offlinepack', 'stalechunk', 'recovery', 'updatesafety', 'themeapplier', 'reader-companion', 'editionswitch', 'edition-verse', 'readerbar', 'a11y2', 'a11y3', 'a11y', 'profiles-nav', 'profiles-panel', 'study-tools', 'reader-position', 'reader-parallel', 'reader-about', 'reader-recent-pairs', 'library-p4', 'mediacontrols', 'learngames', 'gofurther', 'chant', 'transcript', 'scan', 'greek-editions', 'mediahost', 'mediahost-lifecycle', 'mediaaudit', 'overlap', 'behaviors', 'invariants-selftest', 'crawler-selftest', 'sweep',
+  // added 29 Nov 2026: checks that existed but ran nowhere in CI. All pass against the built app. Left out on purpose: fit and todayfit (assert that the
+  // Learn, Listen and Today screens never scroll on small phones, which is no longer true by design and varies with the day's text), combos, links,
+  // monkey and verify (each runs longer than two and a half minutes), and the checks that start their own servers (coop, live, online, own, teach).
+  'ask', 'bibletab', 'charades', 'continue', 'doctrine', 'dots', 'downloads', 'drawer', 'episodes', 'feast', 'foldflicker', 'games', 'games2', 'glossary', 'ideas1', 'kidmode',
+  'media', 'mediafeed', 'mediasearch', 'memorize', 'net', 'overlays', 'plan', 'playlist', 'pray', 'present', 'print', 'printpages', 'pwa', 'readersettings', 'reflect',
+  'rosaryresume', 'rsv2ce', 'scriptlink', 'sharelinks', 'studydepth', 'tabs', 'tabsrapid', 'today', 'tour', 'verbum', 'welcome', 'yearstats',
 ];
 // SHARD=2/3 runs the second of three slices, so CI can run the checks in parallel jobs
 let si, sn;

@@ -12,8 +12,10 @@ const zero = await p.locator('.stat strong').first().innerText();
 if (zero !== '0') fail(`a fresh profile has read nothing, got ${zero}`);
 for (const ch of ['JHN/3', 'JHN/4', 'GEN/1']) { await p.goto(`${BASE}/#/read/webc/${ch}`); await p.waitForTimeout(1800); }
 await p.goto(`${BASE}/#/your-year`); await p.waitForSelector('.stat');
-const read = +(await p.locator('.stat strong').first().innerText());
-if (read < 2) fail(`chapters read should count, got ${read}`);
+// the first card counts chapters read to the end (opening is not enough); the opened count sits in its caption
+const caption = await p.locator('.stat').first().innerText();
+const opened = +(/(\d+) chapters? opened/.exec(caption)?.[1] ?? 0);
+if (opened < 2) fail(`chapters opened should count, got: ${caption.replace(/\n/g, ' ')}`);
 if (!(await p.locator('.bars .bar').count())) fail('monthly bars');
 await p.click('button[aria-label="Previous year"]'); await p.waitForTimeout(600);
 if (errs.length) fail(errs[0]);
