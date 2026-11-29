@@ -128,7 +128,7 @@ function TourControl({ kind }: { kind: 'tradition' | 'theme' | 'size' }) {
 export default function Tour() {
   // a friend's shared link (a game or a room) opens that screen straight away; the tour waits for a normal visit
   const [on, setOn] = useState(() => !tourSeen() && !/^#\/(play|join)(\/|$)/.test(window.location.hash));
-  const [i, setI] = useState(() => Math.min(Math.max(+(get(STEP) ?? 0) || 0, 0), STEPS.length - 1));
+  const [i, setI] = useState(() => Math.min(Math.max(+(lsGet(STEP) ?? 0) || 0, 0), STEPS.length - 1));
   const [rect, setRect] = useState<DOMRect | null>(null);
   const nav = useNavigate();
   const loc = useLocation();

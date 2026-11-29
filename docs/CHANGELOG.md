@@ -24,6 +24,10 @@
 
 
 
+## Fix: the app crashed on load (Tour read a variable before it existed)
+
+Since the tour change (#93) the whole app failed to start in a production build: `Tour` reads its saved step in a `useState` initialiser, but #93 added a local `get` (from the editions hook) later in the same function, which shadows the storage helper of the same name, so the initialiser touched `get` before it was set ("Cannot access 'get' before initialization"). Every page showed nothing. Found while running the browser checks that CI does not run; the one-line fix reads the saved step through the storage helper under its own name. `e2e/smoke.mjs` (72 routes) passes again.
+
 ## loaderRetry test brought in line with the store-build data fetch
 
 `tests/loaderRetry.test.ts` ("does not cache a 404 as a successful empty resource") had failed since the "Slim store builds" change. The app was right and the test was stale: `fetchData` now looks a missing file up twice (the bundled copy, then the app's site), so the test's two queued responses were both used by the first read, which returned the file instead of an empty result. The test now answers by address, checks both lookups happen, checks a miss is not remembered once the file appears, and a new test checks the site fallback and that its result is remembered for the session. No app code changed.
