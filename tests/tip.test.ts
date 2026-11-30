@@ -38,5 +38,8 @@ describe('the tip', () => {
     expect(cfg).toMatch(/includePlugins: \['@capacitor-community\/apple-sign-in', 'capacitor-seasonal-icon'\]/);
     expect(readFileSync('ios/App/Podfile', 'utf8')).toMatch(/pod 'CapgoNativePurchases'/);
     expect(readFileSync('ios/App/Podfile', 'utf8')).toMatch(/platform :ios, '15\.0'/);
+    // every pod target forced to 15.0 too: the podspecs say 14.0 and Xcode 27 refuses it (build 5 failed on this)
+    expect(readFileSync('ios/App/Podfile', 'utf8')).toMatch(/post_install do \|installer\|[\s\S]*pods_project\.targets\.each[\s\S]*\['IPHONEOS_DEPLOYMENT_TARGET'\] = '15\.0'/);
+    expect(readFileSync('ios/App/App.xcodeproj/project.pbxproj', 'utf8')).not.toMatch(/IPHONEOS_DEPLOYMENT_TARGET = 1[0-4]\./);
   });
 });

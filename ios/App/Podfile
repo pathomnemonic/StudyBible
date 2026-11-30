@@ -24,4 +24,14 @@ end
 
 post_install do |installer|
   assertDeploymentTarget(installer)
+  # Every pod target at iOS 15.0. The podspecs say 14.0 (Capacitor 7), and Capacitor's helper above only raises targets below
+  # 14.0, so the pod targets stayed at 14.0; Xcode 27 refuses anything below 15.0 (build 5 archive failed with exit 65).
+  installer.pods_project.build_configurations.each do |config|
+    config.build_settings['IPHONEOS_DEPLOYMENT_TARGET'] = '15.0'
+  end
+  installer.pods_project.targets.each do |target|
+    target.build_configurations.each do |config|
+      config.build_settings['IPHONEOS_DEPLOYMENT_TARGET'] = '15.0'
+    end
+  end
 end

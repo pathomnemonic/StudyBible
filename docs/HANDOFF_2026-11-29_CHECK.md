@@ -64,3 +64,12 @@ CI failures fixed on the way, none caused by the build 5 changes except the firs
 
 The com.pathomnemonic.cathology://auth redirect added on the server is harmless but unused: native Apple sign-in uses
 signInWithIdToken, and the app registers no URL scheme.
+
+## 30 November: build 5 archive failed (pods at iOS 14.0)
+
+Codemagic build 6b0d60cf9491bc1049738c31 failed at "Build the signed .ipa" (exit 65): Xcode 27.2 refuses the pod targets'
+IPHONEOS_DEPLOYMENT_TARGET 14.0 (supported range 15.0 and up). The podspecs say 14.0 and Capacitor's assertDeploymentTarget only
+raises targets below 14.0, so `platform :ios, '15.0'` alone did not reach them. The Podfile's post_install now sets 15.0 on the Pods
+project and every pod target. Checked with a real `pod install` (CocoaPods 1.17.0, Linux): without the hook 8 pod build
+configurations stay at 14.0; with it all 14 are 15.0. `cap sync` rewrites only the capacitor_pods block, so the hook survives.
+tests/tip.test.ts pins the hook and that no app target is below 15.
