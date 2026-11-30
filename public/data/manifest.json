@@ -1,5 +1,5 @@
 {
- "generated": "2026-11-27",
+ "generated": "2026-11-30",
  "packs": [
   {
    "id": "learn",
@@ -7067,7 +7067,7 @@
   {
    "id": "links",
    "label": "Cross-references, verse links, resource links, doctrine, Catechism citations",
-   "bytes": 6119069,
+   "bytes": 6119220,
    "files": [
     "xrefs/1CH.json",
     "xrefs/1CO.json",
@@ -7436,7 +7436,7 @@
     3561,
     9893,
     274,
-    5949,
+    6100,
     2459,
     3087,
     3382,
@@ -7649,7 +7649,7 @@
     "cb5d39af6b0f39fb",
     "2e5841ba5df1eb3e",
     "ba4d221585eaaba9",
-    "bbbd2d301ff4b470",
+    "329d8939bc1df2df",
     "1e2a679539e2a77b",
     "a3e63169e024efff",
     "362e865f3d1d65a5",

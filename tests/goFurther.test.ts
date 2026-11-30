@@ -109,9 +109,14 @@ describe('key verse for review', () => {
   });
 
   it('withholds an unverified key verse from automatic memorization', () => {
-    const k = keyVerse({ mem: '“Whoever eats my flesh...” (John 6:51–58)' }, ctx);
+    const k = keyVerse({ mem: '“None of us lives to himself...” (Romans 14:7–8)' }, ctx);
     expect(k.status).toBe('approximate');
-    expect(keyVerseRef({ mem: '“Whoever eats my flesh...” (John 6:51–58)' }, ctx)).toBeNull();
+    expect(keyVerseRef({ mem: '“None of us lives to himself...” (Romans 14:7–8)' }, ctx)).toBeNull();
+  });
+  it('a verified chapter whose verses are divided differently maps exactly, both ways (John 6:51–58 is the Vulgate’s 6:51–59)', () => {
+    const k = keyVerse({ mem: '“Whoever eats my flesh...” (John 6:51–58)' }, ctx);
+    expect(k.status).toBe('exact');
+    expect(refId(keyVerseRef({ mem: '“Whoever eats my flesh...” (John 6:51–58)' }, ctx)!.ref)).toBe('JHN.6.51-59');
   });
 
 

@@ -36,7 +36,16 @@ describe.each(['english', 'kjv'])('%s numbering to the Vulgate', (s) => {
     expect(to(s, 'MAT', 17, 15)).toBe('MAT.17.14 ~');
     expect(to(s, 'MRK', 4, 41)).toBe('MRK.4.40 ~');
     expect(to(s, 'ACT', 19, 41)).toBe('ACT.19.40 ~');
-    expect(to(s, 'MAT', 17, 14, 15)).toBe('MAT.17.14 ~');
+    // a passage that covers the whole join is exactly the one Vulgate verse; one that stops or starts inside it is not
+    expect(to(s, 'MAT', 17, 14, 15)).toBe('MAT.17.14');
+    expect(to(s, 'MAT', 17, 14, 20)).toBe('MAT.17.14-19');
+    expect(to(s, 'MAT', 17, 10, 15)).toBe('MAT.17.10-14');
+    expect(to(s, 'MAT', 17, 14)).toBe('MAT.17.14 ~');
+    expect(to(s, 'MAT', 17, 10, 14)).toBe('MAT.17.10-14 ~');
+    expect(to(s, 'MAT', 17, 15, 20)).toBe('MAT.17.14-19 ~');
+    expect(to(s, 'ACT', 7, 55, 60)).toBe('ACT.7.55-59');
+    expect(to(s, '2CO', 13, 12, 13)).toBe('2CO.13.12');
+    expect(to(s, 'MRK', 4, 35, 41)).toBe('MRK.4.35-40');
   });
 });
 
