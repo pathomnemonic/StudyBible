@@ -78,6 +78,8 @@ interface EditionsFile {
 const loadEditionsCached = memoizePromise(async (): Promise<EditionsFile> => {
   const [e, v] = await Promise.all([getJson<EditionsFile>('editions.json'), getJson<VersificationData>('versification.json')]);
   if (!e || !v) throw new Error('Scripture data is missing. Run `npm run data:all`.');
+  // A file that loads but lists no Bible would pass the app's gate and leave every page holding editions[0] with nothing in it.
+  if (!Array.isArray(e.editions) || !e.editions.length) throw new Error('Scripture data is missing. Run `npm run data:all`.');
   loadVersification(v);
   return e;
 });
