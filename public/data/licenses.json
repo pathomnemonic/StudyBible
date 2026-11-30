@@ -252,6 +252,12 @@
     "redistribution": "yes",
     "notes": "Built by scripts/launch/make-readings-together.ts"
   },
+  "density": {
+    "license": "Derived counts only: how many of the app's own commentary notes, library passages, resource links and Catechism links touch each verse. No text from any source.",
+    "attribution": "None required",
+    "redistribution": "yes",
+    "notes": "Built by scripts/launch/make-density.ts (npx vite-node). Kept in the store builds so the reader can draw its margin markers without the commentary packs."
+  },
   "verse-links": {
     "license": "Derived from the app's own content (its chains, lessons, stories and tables) and a small hand-made list of topic links (src/data/verseHooks.json). Contains references, titles and one-line summaries only; no Bible text.",
     "attribution": "None required",
