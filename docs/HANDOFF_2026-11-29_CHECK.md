@@ -47,3 +47,29 @@ The unchanged code was 10 bytes under the 382 KB entry budget, so these changes 
 ## Gates run on the final tree
 
 `npm run typecheck`, `npm test` (212 files, 1,666 tests), `npm run data:validate`, `npx tsx scripts/versification/rebuild.ts --check`, `npm run build`, `npm run budget`, `node scripts/audit-gate.mjs` (0 failed, 2 waived, as before): all passed. Browser checks on a build of the final tree: review, gofurther, reader-companion (twice), collections, datahealth, library-p4, edition-verse, versenote, dataflow, readerbar, editionswitch, notfound passed. The full 52-check run, the accounts job and CI were not run or checked.
+
+## 30 November: PR #113 merged for build 5
+
+PR #113 (ccr-59fa9a7d-cl0z2v into the default branch ccr-c086ddeb-igsukm) was merged at head 891170b7 after all 16 checks passed
+(sweep-full, about 90 minutes, was not waited for). Default branch head: 1eb4cffa. On the merged tree: npm ci, typecheck and npm test
+(213 files, 1,677 tests) pass. Codemagic was not started; Orion triggers build 5.
+
+CI failures fixed on the way, none caused by the build 5 changes except the first:
+- secrets: gitleaks flagged the Supabase publishable key in codemagic.yaml (public by design). .gitleaks.toml allows only sb_publishable_.
+- accounts e2e: still answered the browser confirm box; Sign out has asked in the page since 20a881e9.
+- recovery e2e: raced the service worker refilling a precache of the same name; now checks the seeded entry.
+- sweep: needs 10 to 15 minutes, over the 10-minute per-check limit; the sweep alone now gets 25.
+- pwa e2e: went offline before the service worker was active (fails on the old default branch too); now waits for ready.
+- Basilion (app bug): the points count-up could show "+-1 points" on its first frame; progress clamped, tests/countUp.test.ts.
+
+The com.pathomnemonic.cathology://auth redirect added on the server is harmless but unused: native Apple sign-in uses
+signInWithIdToken, and the app registers no URL scheme.
+
+## 30 November: build 5 archive failed (pods at iOS 14.0)
+
+Codemagic build 6b0d60cf9491bc1049738c31 failed at "Build the signed .ipa" (exit 65): Xcode 27.2 refuses the pod targets'
+IPHONEOS_DEPLOYMENT_TARGET 14.0 (supported range 15.0 and up). The podspecs say 14.0 and Capacitor's assertDeploymentTarget only
+raises targets below 14.0, so `platform :ios, '15.0'` alone did not reach them. The Podfile's post_install now sets 15.0 on the Pods
+project and every pod target. Checked with a real `pod install` (CocoaPods 1.17.0, Linux): without the hook 8 pod build
+configurations stay at 14.0; with it all 14 are 15.0. `cap sync` rewrites only the capacitor_pods block, so the hook survives.
+tests/tip.test.ts pins the hook and that no app target is below 15.
