@@ -4,10 +4,11 @@
 // and every answer with its tier (1 = most common, 6 = rarest = 100 points). Nothing here changes the bank.
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { DEEP_WATERS } from '../../src/data/deepWaters';
+import { fileURLToPath } from 'node:url';
 
 const arg = (k: string, d: string) => { const i = process.argv.indexOf(`--${k}`); return i > 0 ? process.argv[i + 1] : d; };
 const out = arg('out', 'review-out'), per = +arg('per', '20');
-const review = JSON.parse(readFileSync(new URL('../../src/data/deepWaters.review.json', import.meta.url).pathname, 'utf8')) as { entries: { id: string; status: string }[] };
+const review = JSON.parse(readFileSync(fileURLToPath(new URL('../../src/data/deepWaters.review.json', import.meta.url)), 'utf8')) as { entries: { id: string; status: string }[] };
 const POINTS = { 1: 20, 2: 35, 3: 50, 4: 65, 5: 80, 6: 100 } as Record<number, number>;
 const ans = (p: (typeof DEEP_WATERS)[number]) => p.answers.map((a) => `  - [${a.tier}] ${a.answer}${a.aliases?.length ? ` (also accepted: ${a.aliases.join('; ')})` : ''}`).join('\n');
 const one = (p: (typeof DEEP_WATERS)[number]) => `Question: ${p.prompt}\nNote shown to players: ${p.context}\nChecked against: ${p.basis ?? p.source ?? '(not recorded)'}\nList is ${p.closed ? `complete (${p.closed} items)` : 'open (not exhaustive)'}\nAnswers (${p.answers.length}), [tier] answer:\n${ans(p)}`;

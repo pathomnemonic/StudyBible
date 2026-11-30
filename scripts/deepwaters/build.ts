@@ -11,8 +11,9 @@ import { BOOKS } from '../../src/lib/canon';
 import { deepTokens } from '../../src/lib/deepWatersTokens';
 import { countMentions, tiersByFamiliarity } from '../../src/lib/deepWatersRarity';
 import type { DeepAnswer, DeepPrompt, DeepTheme } from '../../src/data/deepWaters';
+import { fileURLToPath } from 'node:url';
 
-const ROOT = new URL('../../', import.meta.url).pathname;
+const ROOT = fileURLToPath(new URL('../../', import.meta.url));
 const read = (p: string) => readFileSync(ROOT + p, 'utf8');
 const sha = (s: string) => createHash('sha256').update(s).digest('hex');
 const inputs: { path: string; sha256: string }[] = [];

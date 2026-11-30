@@ -10,6 +10,7 @@ import { ADVENT_ONLY, TAGLINES } from '../../src/lib/dayCard/taglines';
 import { ArtPicker } from './art';
 import { withRenderer } from './render';
 import { buildDay, verseCard, type SocialDay } from './lib';
+import { fileURLToPath } from 'node:url';
 
 const arg = (k: string, d = '') => { const i = process.argv.indexOf(`--${k}`); return i > 0 ? process.argv[i + 1] : d; };
 const has = (k: string) => process.argv.includes(`--${k}`);
@@ -67,7 +68,7 @@ async function main() {
         if (has('advent-only') && job.name !== 'advent' && !job.name.startsWith('word-')) continue;
         if (has('slate') && has('advent-only') === false && false) continue;
         const pick = picker.choose(job.key, job.hints, ONLY_DATE ? ART_OVERRIDE : null);
-        const imagePath = pick ? (existsSync(pick.file) ? pick.file : new URL(`../../public/${pick.file}`, import.meta.url).pathname) : null;
+        const imagePath = pick ? (existsSync(pick.file) ? pick.file : fileURLToPath(new URL(`../../public/${pick.file}`, import.meta.url))) : null;
         const { spec, issues } = buildSpec({ ...job.inputs, tagline: TAGLINE, advent: d.liturgical.season === 'Advent' });
         for (const i of issues) flags.push(`${d.date} ${job.name}: ${i}`);
         for (const [w, h] of SIZES) {

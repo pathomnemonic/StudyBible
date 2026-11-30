@@ -7,9 +7,10 @@
 import { existsSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { BOOKS } from '../../src/lib/canon';
+import { fileURLToPath } from 'node:url';
 
 // resolved from this file, not the caller's working directory: every path below is a repo path
-const ROOT = new URL('../../', import.meta.url).pathname;
+const ROOT = fileURLToPath(new URL('../../', import.meta.url));
 const rd = (p: string) => JSON.parse(readFileSync(join(ROOT, p), 'utf8'));
 
 export type Kind = 'topic' | 'argument' | 'claim' | 'development' | 'heresy' | 'word' | 'life' | 'situation' | 'passage' | 'catechism' | 'work' | 'author';

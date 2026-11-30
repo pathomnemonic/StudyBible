@@ -4,8 +4,9 @@
 // A line is "found" when its words (case, punctuation and spacing ignored) appear in one section of one work. Nothing is invented: a line that is not found stays unverified.
 import { readdirSync, readFileSync } from 'node:fs';
 import { norm } from '../chains/verify';
+import { fileURLToPath } from 'node:url';
 
-const DATA = new URL('../../public/data/', import.meta.url).pathname;
+const DATA = fileURLToPath(new URL('../../public/data/', import.meta.url));
 const FILE = DATA + 'daily/index.json';
 const daily = JSON.parse(readFileSync(FILE, 'utf8')) as { generic: Record<string, any>; seasonal: Record<string, any> };
 const works = readdirSync(DATA + 'library/works').filter((f) => f.endsWith('.json')).map((f) => { const w = JSON.parse(readFileSync(DATA + 'library/works/' + f, 'utf8')); return { id: f.replace(/\.json$/, ''), title: w.title as string, author: (w.author ?? '') as string, sections: (w.sections as { id: string; title: string; paras: string[] }[]).map((s) => norm([s.title, ...s.paras].join(' '))) }; });

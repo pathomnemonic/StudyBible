@@ -8,8 +8,9 @@ import { createHash } from 'node:crypto';
 import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { DEEP_WATERS } from '../../src/data/deepWaters';
 import { DAILY_SIZE } from '../../src/lib/deepWatersSchedule';
+import { fileURLToPath } from 'node:url';
 
-const FILE = new URL('../../src/data/deepWaters.review.json', import.meta.url).pathname;
+const FILE = fileURLToPath(new URL('../../src/data/deepWaters.review.json', import.meta.url));
 interface Entry { id: string; sha256: string; answers: number; status: 'unreviewed' | 'reviewed'; reviewedBy?: string; reviewedOn?: string; notes?: string }
 const hashOf = (p: (typeof DEEP_WATERS)[number]) => createHash('sha256').update(JSON.stringify({ id: p.id, prompt: p.prompt, context: p.context ?? null, closed: p.closed ?? null, ignore: p.ignore ?? [], answers: p.answers })).digest('hex');
 // the formula before context joined the hash (the derived-pool formula also left out aliases); kept for the one-off migration in keep()

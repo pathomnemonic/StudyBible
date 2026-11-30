@@ -11,8 +11,9 @@ import { dailyDeepPrompts } from '../../src/lib/deepWaters';
 import { FEAST_FATHERS } from '../../src/data/feastFathers';
 import { FEASTS } from '../../src/data/feasts';
 import { cccParagraphs, trimVerses } from '../../src/lib/dayCard/content';
+import { fileURLToPath } from 'node:url';
 
-const DATA = new URL('../../public/data/', import.meta.url).pathname;
+const DATA = fileURLToPath(new URL('../../public/data/', import.meta.url));
 const readJson = <T>(p: string): T | null => (existsSync(DATA + p) ? (JSON.parse(readFileSync(DATA + p, 'utf8')) as T) : null);
 
 let ready = false;

@@ -5,6 +5,7 @@
 import { readFileSync, readdirSync, writeFileSync } from 'node:fs';
 import { BASE_PROMPTS as ALL_BASE } from '../../src/data/deepWaters';
 import { deepTokens } from '../../src/lib/deepWatersTokens';
+import { fileURLToPath } from 'node:url';
 
 const dir = process.argv[2];
 // the batch's own earlier output is not "existing": importing again replaces it
@@ -94,7 +95,7 @@ for (const k of [...kept].sort((a, b) => b.answers.length - a.answers.length)) {
 }
 for (let i = out.length - 1; i >= 0; i--) if (drop.has(out[i].id as string)) out.splice(i, 1);
 if (!blocksSeen) { console.error(`no lists found in ${dir}; refusing to overwrite src/data/deepWatersBatch.json`); process.exit(1); }
-writeFileSync(new URL('../../src/data/deepWatersBatch.json', import.meta.url).pathname, JSON.stringify(out));
+writeFileSync(fileURLToPath(new URL('../../src/data/deepWatersBatch.json', import.meta.url)), JSON.stringify(out));
 console.log(`${out.length} lists kept of ${blocksSeen}; ${out.reduce((n, p) => n + (p.answers as unknown[]).length, 0)} answers`);
 writeFileSync(`${dir}/import-report.txt`, report.join('\n'));
 console.log(`report: ${report.length} notes in ${dir}/import-report.txt`);

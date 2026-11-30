@@ -4,9 +4,10 @@ import { readFileSync } from 'node:fs';
 import { addDays, iso, liturgicalDay, parseIso } from '../../src/liturgy/compute';
 import { pickDaily } from '../../src/study/dailyPick';
 import type { DailyFile } from '../../src/study/dailyTypes';
+import { fileURLToPath } from 'node:url';
 
 const arg = (k: string, d: string) => { const i = process.argv.indexOf(`--${k}`); return i > 0 ? process.argv[i + 1] : d; };
-const file = JSON.parse(readFileSync(new URL('../../public/data/daily/index.json', import.meta.url).pathname, 'utf8')) as DailyFile;
+const file = JSON.parse(readFileSync(fileURLToPath(new URL('../../public/data/daily/index.json', import.meta.url)), 'utf8')) as DailyFile;
 const from = arg('from', '2026-11-29'), days = +arg('days', '365');
 const missing: { date: string; why: string }[] = [];
 for (let i = 0; i < days; i++) {
