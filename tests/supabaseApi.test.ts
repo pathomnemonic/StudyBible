@@ -230,3 +230,29 @@ describe('what has no equivalent', () => {
     vi.unstubAllGlobals();
   });
 });
+
+describe('the iOS app (build 5)', () => {
+  it('signs in with Apple’s identity token, giving Supabase the raw nonce, then finds the person as any sign-in does', async () => {
+    const f = fake();
+    const user = { id: 'apple-1', email: 'x@privaterelay.appleid.com', created_at: '2026-11-30T00:00:00Z', user_metadata: {} };
+    f.client.auth.signInWithIdToken = (args: any) => { f.calls.push({ fn: 'signInWithIdToken', args }); return Promise.resolve({ data: { user, session: { user } }, error: null }); };
+    const r = await f.api.appleNativeSignIn({ identityToken: 'eyJ.apple.token', nonce: 'raw-nonce', code: 'c' });
+    expect(f.calls.find((c) => c.fn === 'signInWithIdToken')!.args).toEqual({ provider: 'apple', token: 'eyJ.apple.token', nonce: 'raw-nonce' });
+    expect(r.user).toMatchObject({ id: 'apple-1', email: 'x@privaterelay.appleid.com' });
+    await expect(f.api.appleCode('c')).resolves.toEqual({ ok: true });
+  });
+  it('a refused Apple token is reported, not swallowed', async () => {
+    const f = fake();
+    f.client.auth.signInWithIdToken = () => Promise.resolve({ data: { user: null, session: null }, error: { message: 'Unacceptable audience in id_token', status: 400 } });
+    await expect(f.api.appleNativeSignIn({ identityToken: 't', nonce: 'n' })).rejects.toBeInstanceOf(ApiError);
+  });
+  it('inside the app, email links return to the web app (capacitor://localhost cannot be opened from an email)', async () => {
+    const f = fake();
+    vi.stubGlobal('location', { origin: 'capacitor://localhost', pathname: '/', protocol: 'capacitor:', search: '', hash: '' });
+    try {
+      await f.api.register('b@example.org', 'a long enough passphrase').catch(() => undefined);
+    } finally { vi.unstubAllGlobals(); }
+    const signUp = f.calls.find((c) => c.fn === 'signUp');
+    expect(signUp!.args.options.emailRedirectTo).toBe('https://pathomnemonic.github.io/StudyBible/');
+  });
+});

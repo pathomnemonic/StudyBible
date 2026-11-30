@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { isNativeApp } from '../lib/onDevice';
 import { api, providerStartUrl, type SignInProvider } from '../sync/api';
 import { appleNativeAvailable, isAppleCancel, signInWithAppleNative } from '../lib/appleNative';
 import { useToast } from './Toast';
@@ -34,8 +35,11 @@ export function ProviderButtons({ providers, onNativeDone }: { providers: SignIn
   };
   return (
     <div className="provider-buttons" aria-label="Other ways to sign in">
-      {providers.map((p) => api.backend === 'supabase'
-        ? <button key={p.id} type="button" className="btn block" onClick={() => void api.signInWithProvider(p.id).catch(() => undefined)}>Continue with {p.name}</button>
+      {providers.filter((p) => !(api.backend === 'supabase' && isNativeApp() && !(p.id === 'apple' && appleNativeAvailable()))).map((p) => api.backend === 'supabase'
+        // in the iOS app a web sign-in would come back to an address the app cannot receive: Apple uses the native sheet, the others are not offered
+        ? (p.id === 'apple' && appleNativeAvailable()
+          ? <button key={p.id} type="button" className="btn block" disabled={busy} onClick={() => void nativeApple()}>Continue with {p.name}</button>
+          : <button key={p.id} type="button" className="btn block" onClick={() => void api.signInWithProvider(p.id).catch(() => undefined)}>Continue with {p.name}</button>)
         : p.id === 'apple' && appleNativeAvailable()
           ? <button key={p.id} type="button" className="btn block" disabled={busy} onClick={() => void nativeApple()}>Continue with {p.name}</button>
           : <a key={p.id} className="btn block" href={providerStartUrl(p.id)}>Continue with {p.name}</a>)}
