@@ -111,7 +111,7 @@ export function createSupabaseApi(getClient: GetClient = realClient) {
       return { user: mapUser(r.data.user) };
     },
     // the self-hosted server kept Apple's refresh code to revoke it later; Supabase keeps its own record of the sign-in, so there is nothing to hand over
-    appleCode: async () => ({ ok: true }),
+    appleCode: async (_code?: string) => ({ ok: true }),
     /** which sign-in services the project has switched on (the public settings page; no sign-in needed). Nothing else is contacted. */
     health: async () => {
       let oauth: SignInProvider[] = [];
