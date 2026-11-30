@@ -32,6 +32,31 @@ PR #36 put the goldfield icon and seasonal switching in the repository. As Orion
 
 Still green and not touched (Android and store graphics, outside this request): the Play Store icon (`store/android/play/play-store-icon-512.png`), the Android adaptive background layer in `store/android/res`, and the launch splash `store/splash-2732.png`.
 
+## 3. Accounts and sync in the iOS app
+
+Switched on for build 5, on the shared Supabase project (`replaqmcwynrxclunkck`), the one backend for every app on the project.
+- `codemagic.yaml` (`ios-release`) now carries the project address, its **publishable** key and `VITE_ACCOUNTS=1`. These two values are public by design: they ship inside every app binary, and the live web app already carries them. Row-level security in the `studybible` schema is what protects the data. That is why they sit in the file rather than in a Codemagic secret group. A test fails if a secret key ever appears there.
+- What was checked on the live project with the public key: email sign-in and the Apple, Google and other providers are switched on project-wide, and the `studybible` schema is exposed (an anonymous call is refused for lack of permission, not "schema not found"). Sign-ups are confirmed by email.
+- App changes: Sign in with Apple in the iOS app goes through the native sheet and hands Apple's identity token to Supabase. It used to throw on this backend. The redirect sign-ins (Google and the rest) are not offered inside the app, because they would return to `app://localhost`, which no browser can reach; email and Apple remain. Email confirmation and reset links from the app open the web app, which is on the project's redirect list. The privacy page names the shared service when the build uses it.
+- Listing: the App Privacy answers and review notes now describe optional accounts ("Data Not Collected" no longer applies); a demo account for review still has to be created and pasted in.
+- **Open, with Orion:** a real sign-in and sync round trip on the live project, and adding `com.pathomnemonic.cathology` to the Apple provider's client ids (until then Sign in with Apple in the app will be refused; email works).
+
+## 4. The tip jar (iOS)
+
+Decided: fully free, tip in Settings only. Ko-fi stays on the web and Android; the iOS app has In-App Purchase tips instead and never shows the Ko-fi link (`tests/tip.test.ts` checks both).
+- Plugin: `@capgo/native-purchases` 7.19.3 (StoreKit 2; MPL-2.0, unmodified, see `docs/LICENSING.md`). It needs **iOS 15**, so the app's minimum went from iOS 14 to 15 (Podfile and all four Xcode build configurations). It is kept out of Android with `includePlugins`, checked by generating both projects with Capacitor.
+- The card loads the products when Settings opens. If the App Store returns none (products not yet created, or no Paid Apps agreement) the card is not shown at all, rather than as broken buttons. A purchase is finished at once (consumable), unlocks nothing, and thanks the person; a cancelled purchase says nothing.
+
+**Products to create in App Store Connect** (App, Monetization, In-App Purchases, "+"):
+
+| Type | Product ID (exact) | Reference name | Display name (en-US) | Description (en-US) | Suggested price |
+|---|---|---|---|---|---|
+| Consumable | `com.pathomnemonic.cathology.tip.small` | Tip small | Small tip | A thank-you tip. It unlocks nothing. | USD 0.99 |
+| Consumable | `com.pathomnemonic.cathology.tip.medium` | Tip medium | Medium tip | A thank-you tip. It unlocks nothing. | USD 2.99 |
+| Consumable | `com.pathomnemonic.cathology.tip.large` | Tip large | Large tip | A thank-you tip. It unlocks nothing. | USD 4.99 |
+
+Also needed before they load, even in TestFlight: the **Paid Applications agreement** active (with banking and tax) in App Store Connect, and each product's review screenshot (the Settings tip card on a device). The first In-App Purchases of an app must be **submitted with an app version**: attach all three to the version that carries build 5. The app reads the display names and local prices from the App Store, so the prices can be changed there without a new build.
+
 ## Starting build 5
 
 `codemagic.yaml`'s `ios-release` has no trigger: it runs only when started by hand in Codemagic, from the branch chosen there. These changes are on `ccr-59fa9a7d-cl0z2v`. That branch contains the default branch, so it can be merged without conflicts, or build 5 can be started from it directly.
