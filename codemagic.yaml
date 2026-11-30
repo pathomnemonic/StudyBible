@@ -21,7 +21,14 @@ workflows:
         APP_STORE_APPLE_ID: 6839357245
         XCODE_WORKSPACE: ios/App/App.xcworkspace
         XCODE_SCHEME: App
-        # the store build: no sync server, no accounts (the Google Drive and sign-in flows need a web address the app does not have)
+        # Accounts and sync on the shared Supabase project (replaqmcwynrxclunkck), the same backend as every other app on the project.
+        # These two values are PUBLIC by design: the address and the publishable key ship inside every app binary and the web app
+        # (row-level security in the studybible schema is what protects the data), so they live here, reviewable, rather than in a
+        # secret group. They are the same values the GitHub Pages build takes from the repository variables.
+        VITE_SUPABASE_URL: https://replaqmcwynrxclunkck.supabase.co
+        VITE_SUPABASE_ANON_KEY: sb_publishable_3k9K-AWsR3mARofiKqx0Ig_4TwvvbU-
+        VITE_ACCOUNTS: "1"
+        # no self-hosted sync server to look for (Supabase is used instead) and no Google Drive flows
         VITE_LOCAL_ONLY: "1"
       node: 22
       xcode: latest
