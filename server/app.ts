@@ -132,12 +132,13 @@ export function createApp(cfg: Config): Server {
     delUser: db.prepare('DELETE FROM users WHERE id = ?'),
     setPass: db.prepare('UPDATE users SET pass_hash = ? WHERE id = ?'),
     bump: db.prepare('UPDATE users SET seq = seq + 1 WHERE id = ? RETURNING seq'),
-    getRec: db.prepare('SELECT updated_at FROM records WHERE user_id = ? AND tbl = ? AND uid = ?'),
+    getRec: db.prepare('SELECT updated_at, LENGTH(CAST(payload AS BLOB)) AS len FROM records WHERE user_id = ? AND tbl = ? AND uid = ?'),
     upsert: db.prepare(`INSERT INTO records (user_id, tbl, uid, updated_at, deleted, payload, seq) VALUES (?, ?, ?, ?, ?, ?, ?)
       ON CONFLICT(user_id, tbl, uid) DO UPDATE SET updated_at = excluded.updated_at, deleted = excluded.deleted, payload = excluded.payload, seq = excluded.seq`),
     since: db.prepare('SELECT tbl, uid, updated_at, deleted, payload, seq FROM records WHERE user_id = ? AND seq > ? ORDER BY seq LIMIT ?'),
     count: db.prepare('SELECT COUNT(*) AS n FROM records WHERE user_id = ?'),
-    bytes: db.prepare('SELECT COALESCE(SUM(LENGTH(payload)), 0) AS n FROM records WHERE user_id = ?'),
+    // sizes are counted in bytes, as the Supabase backend counts them (LENGTH of TEXT would count characters)
+    bytes: db.prepare('SELECT COALESCE(SUM(LENGTH(CAST(payload AS BLOB))), 0) AS n FROM records WHERE user_id = ?'),
     all: db.prepare('SELECT tbl, uid, updated_at, deleted, payload FROM records WHERE user_id = ? AND deleted = 0'),
     expire: db.prepare('DELETE FROM sessions WHERE expires_at < ?'),
   };
@@ -784,7 +785,8 @@ export function createApp(cfg: Config): Server {
             continue;
           }
           const payload = JSON.stringify(c.payload ?? {});
-          if (payload.length > MAX_PAYLOAD || used + payload.length > MAX_BYTES_PER_USER) {
+          const size = Buffer.byteLength(payload, 'utf8'); // bytes, not characters: an accented note is twice its length in bytes
+          if (size > MAX_PAYLOAD) {
             rejected++;
             continue;
           }
@@ -792,6 +794,14 @@ export function createApp(cfg: Config): Server {
           const stamp = Math.min(Math.floor(c.updatedAt), Date.now() + CLOCK_SKEW_MS);
           const ex = q.getRec.get(me.id, c.table, c.uid) as any;
           if (ex && ex.updated_at > stamp) continue; // server copy is newer: client will receive it below
+          // Deleting a record this server never held: there is nothing to store, and a stream of made-up deletions must not use up
+          // the account's record or byte allowance (the same rule as the Supabase backend, migration 20261123000000).
+          if (!ex && c.deleted) continue;
+          // an update replaces the old copy, so only the difference counts against the allowance
+          if (used - (ex ? Number(ex.len) : 0) + size > MAX_BYTES_PER_USER) {
+            rejected++;
+            continue;
+          }
           if (!ex && total + added >= MAX_RECORDS_PER_USER) {
             rejected++;
             continue;
@@ -799,7 +809,7 @@ export function createApp(cfg: Config): Server {
           const seq = (q.bump.get(me.id) as any).seq as number;
           q.upsert.run(me.id, c.table, c.uid, stamp, c.deleted ? 1 : 0, payload, seq);
           mine.add(`${c.table}|${c.uid}`);
-          used += payload.length;
+          used += size - (ex ? Number(ex.len) : 0);
           if (!ex) added++;
         }
         db.exec('COMMIT');
