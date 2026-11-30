@@ -58,7 +58,7 @@ export default function DriveBackup({ compact = false }: { compact?: boolean }) 
                   <span>{fmt(+new Date(f.modified))} <span className="muted small">{Math.max(1, Math.round(f.size / 1024))} KB</span></span>
                   <span className="row" style={{ gap: 6 }}>
                     <button className="btn small" disabled={busy} onClick={() => run(async () => { const n = await restoreBackup(f.id, 'merge'); setMsg(`Added ${n} items from this copy to this device.`); }, '')}>Merge in</button>
-                    <button className="btn small danger" disabled={busy} onClick={() => confirm('Replace everything on this device with this copy?') && run(async () => { const n = await restoreBackup(f.id, 'replace'); setMsg(`Restored ${n} items.`); }, '')}>Restore</button>
+                    <button className="btn small danger" disabled={busy} onClick={async () => { const warn = (await import('../sync/replaceWarning')).replaceSyncWarning(); if (confirm('Replace everything on this device with this copy?' + warn)) run(async () => { const n = await restoreBackup(f.id, 'replace'); setMsg(`Restored ${n} items.`); }, ''); }}>Restore</button>
                   </span>
                 </li>
               ))}

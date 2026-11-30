@@ -431,7 +431,7 @@ function ExportTab() {
             <p className="small">This file{pending.at ? ` (exported ${pending.at.slice(0, 10)})` : ''} contains: {Object.entries(pending.counts).map(([k, v]) => `${v} ${k}`).join(', ') || 'nothing'}.</p>
             <div className="row">
               <button className="btn primary" onClick={async () => { setMsg(`Imported ${await importAll(pending.text, 'merge')} items.`); setPending(null); }}>Merge into this device</button>
-              <button className="btn" onClick={async () => { if (confirm('Replace everything on this device with the file’s contents?\n\nYour current data will first be saved to a file in your downloads, so you can undo this.')) { download(`studybible-before-restore-${isoToday()}.json`, await exportAll()); setMsg(`Imported ${await importAll(pending.text, 'replace')} items.`); setPending(null); } }}>Replace everything</button>
+              <button className="btn" onClick={async () => { if (confirm('Replace everything on this device with the file’s contents?\n\nYour current data will first be saved to a file in your downloads, so you can undo this.' + (await import('../../sync/replaceWarning')).replaceSyncWarning())) { download(`studybible-before-restore-${isoToday()}.json`, await exportAll()); setMsg(`Imported ${await importAll(pending.text, 'replace')} items.`); setPending(null); } }}>Replace everything</button>
               <button className="btn ghost" onClick={() => setPending(null)}>Cancel</button>
             </div>
           </div>
