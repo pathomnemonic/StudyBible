@@ -7,7 +7,7 @@ const svg = readFileSync('public/icon.svg', 'utf8');
 const BG = '#0a0c1c';
 const b = await chromium.launch();
 const dir = (d) => mkdirSync(d, { recursive: true });
-['store/android/res', 'store/android/play', 'store/ios/AppIcon', 'store/ios/screenshots', 'store/android/screenshots'].forEach(dir);
+['store/android/res', 'store/android/play', 'store/ios/screenshots', 'store/android/screenshots'].forEach(dir);
 
 async function render(html, w, h, out, transparent = false) {
   const p = await b.newPage({ viewport: { width: w, height: h }, deviceScaleFactor: 1 });
@@ -20,21 +20,17 @@ const mark = (size, pad = 0, rounded = true) => {
   const inner = svg.replace('<svg ', `<svg width="${size}" height="${size}" `);
   return `<div style="width:${size}px;height:${size}px;padding:${pad}px;box-sizing:border-box">${inner.replace('viewBox', 'style="display:block" viewBox')}</div>`;
 };
-// full tile icons (rounded as designed)
-for (const s of [48, 72, 96, 144, 192, 512]) await render(mark(s), s, s, s === 512 ? 'public/icon-512.png' : s === 192 ? 'public/icon-192.png' : `store/android/res/ic_launcher_${s}.png`, true);
-await render(mark(192), 192, 192, 'store/android/res/ic_launcher_192.png', true);
-// maskable: full-bleed square, cross inside the 80% safe zone
+// The app icon itself is not made here. Since the goldfield icon and seasonal switching (PR #36) the shipped icons are the files
+// that PR committed: public/icon-192.png, icon-512.png, icon-maskable-512.png and apple-touch-icon.png, the iOS set in
+// ios/App/App/Assets.xcassets/AppIcon.appiconset (plus the seasonal AppIcon-<Season>*.png beside it), and the Android mipmaps made
+// by tools/android_seasonal_icon.py. This script used to render all of them, and an iOS set in store/ios/AppIcon, on the old green
+// background (`bleed` below), so running it would have put the old icon back. It now makes only store graphics.
+// store graphics still drawn on the original green tile (the Play Store icon, the Android adaptive background and the splash)
 const bleed = (s, scale) => `<div style="width:${s}px;height:${s}px;background:linear-gradient(135deg,#143c2f,#0a0c1c);display:flex;align-items:center;justify-content:center"><div style="width:${s * scale}px;height:${s * scale}px"><svg xmlns="http://www.w3.org/2000/svg" viewBox="212 212 600 600" width="${s * scale}" height="${s * scale}"><rect x="456" y="212" width="112" height="600" rx="56" fill="#9be3b4"/><rect x="262" y="372" width="500" height="112" rx="56" fill="#9be3b4"/></svg></div></div>`;
-await render(bleed(512, 0.56), 512, 512, 'public/icon-maskable-512.png');
-await render(bleed(512, 0.56), 512, 512, 'store/android/play/maskable-512.png');
-await render(bleed(180, 0.62), 180, 180, 'public/apple-touch-icon.png');
-await render(bleed(1024, 0.62), 1024, 1024, 'store/ios/AppIcon/AppIcon-1024.png');     // opaque, no alpha: App Store requirement
 await render(bleed(512, 0.62), 512, 512, 'store/android/play/play-store-icon-512.png');
 // Android adaptive icon layers (108dp @ xxxhdpi = 432px; keep the cross inside the central 66%)
 await render(`<div style="width:432px;height:432px;display:flex;align-items:center;justify-content:center"><svg xmlns="http://www.w3.org/2000/svg" viewBox="212 212 600 600" width="240" height="240"><rect x="456" y="212" width="112" height="600" rx="56" fill="#9be3b4"/><rect x="262" y="372" width="500" height="112" rx="56" fill="#9be3b4"/></svg></div>`, 432, 432, 'store/android/res/ic_launcher_foreground_432.png', true);
 await render(`<div style="width:432px;height:432px;background:linear-gradient(135deg,#143c2f,#0a0c1c)"></div>`, 432, 432, 'store/android/res/ic_launcher_background_432.png');
-// iOS icon sizes (px)
-for (const s of [20, 29, 40, 58, 60, 76, 80, 87, 120, 152, 167, 180]) await render(bleed(s, 0.62), s, s, `store/ios/AppIcon/AppIcon-${s}.png`);
 // Play feature graphic 1024x500
 await render(`<div style="width:1024px;height:500px;background:radial-gradient(ellipse at 20% 30%,#1d5a45 0,#0a0c1c 70%);display:flex;align-items:center;gap:48px;padding:0 90px;box-sizing:border-box;font-family:Georgia,serif;color:#ecebf8"><div style="width:220px;height:220px">${svg.replace('<svg ', '<svg width="220" height="220" ')}</div><div><div style="font-size:84px;letter-spacing:1px">Cathology</div><div style="font-size:30px;color:#b8e8cb;margin-top:14px;font-family:system-ui,sans-serif">Read, study, pray and learn the Catholic faith</div></div></div>`, 1024, 500, 'store/android/play/feature-graphic-1024x500.png');
 // iOS/Android launch splash (portrait 2732 square-safe)

@@ -13,7 +13,8 @@ describe('launch kit', () => {
     }
   });
   it('iOS 1024 icon has no alpha channel', () => {
-    const b = readFileSync('store/ios/AppIcon/AppIcon-1024.png');
+    // the icon Xcode actually builds into the app (the goldfield, PR #36), not a copy kept elsewhere
+    const b = readFileSync('ios/App/App/Assets.xcassets/AppIcon.appiconset/AppIcon-512@2x.png');
     const colorType = b[25]; // PNG IHDR colour type: 2 = RGB, 6 = RGBA, 3 = palette
     expect([2, 3]).toContain(colorType);
   });

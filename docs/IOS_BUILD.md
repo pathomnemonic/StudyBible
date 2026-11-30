@@ -7,7 +7,7 @@ Cathology is the web app wrapped with Capacitor. Codemagic's cloud Macs build an
 | File | What it is |
 |---|---|
 | `codemagic.yaml` | One workflow, `ios-release`: install, check, build the web app, `cap sync ios`, sign, number the build, build the .ipa, send it to **TestFlight** (never to App Review). It has no trigger: it only runs when started by hand in Codemagic. |
-| `ios/` | The Capacitor iOS project (bundle id `com.pathomnemonic.cathology`, iOS 14+, the 1024 app icon from `store/ios/AppIcon`, the green splash, `ITSAppUsesNonExemptEncryption=false`). `Pods`, the copied web files and the generated Capacitor config are not committed; `cap sync ios` makes them in CI. |
+| `ios/` | The Capacitor iOS project (bundle id `com.pathomnemonic.cathology`, iOS 14+, the 1024 goldfield app icon in `ios/App/App/Assets.xcassets/AppIcon.appiconset` with the seasonal alternates beside it (PR #36), the green splash, `ITSAppUsesNonExemptEncryption=false`). `Pods`, the copied web files and the generated Capacitor config are not committed; `cap sync ios` makes them in CI. |
 | `capacitor.config.ts` | `appId: com.pathomnemonic.cathology`, `appName: Cathology`, web files from `dist/`. |
 | `scripts/ios/check.ts` | Runs first in CI and in the tests: fails if the Xcode project, the Capacitor config and `codemagic.yaml` disagree on the bundle id, or the icon is not 1024x1024 and opaque. |
 | `@capacitor/core`, `@capacitor/ios`, `@capacitor/cli` (7.x) | Added to `package.json`. |
