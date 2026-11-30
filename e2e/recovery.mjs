@@ -33,9 +33,12 @@ async function scenario(offline) {
   for (let i = 0; i < (offline ? 6 : 40); i++) { await p.waitForTimeout(250); const k = await p.evaluate(async () => caches.keys()).catch(() => null); if (!offline && k && !k.includes('studybible-heavy-v1')) break; }
   const left = await p.evaluate(async () => caches.keys()).catch(() => null);
   if (process.env.DBG) console.log('DBG', JSON.stringify(await p.evaluate(async () => { const o = {}; for (const k of await caches.keys()) o[k] = (await (await caches.open(k)).keys()).map((r) => r.url.replace(location.origin, '')).slice(0, 4); return o; }).catch(() => null)), p.url());
+  // the service worker may reinstall and refill a precache of the same name straight after the refresh, so the name alone proves nothing:
+  // look for the seeded entry itself
+  const seedLeft = await p.evaluate(async (n) => { if (!(await caches.keys()).includes(n)) return false; const c = await caches.open(n); return (await c.keys()).some((r) => r.url.includes('/__seed/')); }, seeded.names[0]).catch(() => null);
   const offlineNote = await p.locator('[role=alert] [role=status]').count();
   await ctx.close();
-  return { seeded: seeded.names, left, offlineNote };
+  return { seeded: seeded.names, left, offlineNote, seedLeft };
 }
 
 let checked = 0;
@@ -45,7 +48,7 @@ else {
   checked++;
   for (const keep of ['studybible-data-v1', 'studybible-audio-v1', 'unrelated-site-cache']) if (!on.left?.includes(keep)) fail(`online recovery removed ${keep}; left: ${on.left}`);
   if (on.left?.includes('studybible-heavy-v1')) fail('online recovery should remove the app\'s own lazily cached code');
-  if (on.left?.includes(on.seeded[0])) fail('precache not removed'); // the seeded precache itself, by name: a pattern that matches nothing checks nothing
+  if (on.seedLeft !== false) fail('precache not removed'); // the seeded entry in the precache itself, by name: a pattern that matches nothing checks nothing
 }
 const off = await scenario(true);
 if (off.skipped) console.log('offline:', off.skipped);

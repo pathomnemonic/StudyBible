@@ -1,0 +1,8 @@
+# Secret scanning (the `secrets` job in .github/workflows/ci.yml). The default rules apply in full; the only exception is below.
+[extend]
+useDefault = true
+
+[allowlist]
+description = "Supabase publishable keys are public by design: they ship inside every app binary and the web app, and row-level security protects the data (see codemagic.yaml and docs/SUPABASE_SETUP.md). Secret keys (sb_secret_) and the service_role key are NOT allowed and are still reported; tests/iosConfig.test.ts also fails if one appears in codemagic.yaml."
+regexTarget = "secret"
+regexes = ['''^sb_publishable_[A-Za-z0-9_-]+$''']

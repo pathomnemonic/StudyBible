@@ -38,9 +38,10 @@ const log = await p.locator('[aria-label="Security log"]').innerText();
 if (!/Two-factor sign-in turned on/.test(log) || log.includes(secret) || codes.some((c) => log.includes(c))) fail('the log should name the event and hold no secrets');
 
 // sign out, then sign in: the form must ask for the code, and a wrong one is refused
-await p.locator('button', { hasText: /^Sign out/ }).first().click().catch(() => {});
-await p.waitForTimeout(500);
-if (await p.locator('form.auth').count() === 0) { p.once('dialog', (d) => d.accept()); await p.locator('button', { hasText: /Sign out/ }).first().click(); await p.waitForSelector('form.auth'); }
+// signing out asks in the page (not the browser's confirm box) whether to remove the notes from this device
+await p.locator('button', { hasText: /^Sign out$/ }).first().click();
+await p.locator('.modal-back button', { hasText: 'Sign out, keep a copy' }).click();
+await p.waitForSelector('form.auth');
 await p.locator('[role=tab]', { hasText: 'Sign in' }).first().click();
 await p.locator('input[type=email]').fill(email); await p.locator('input[type=password]').fill(PW);
 await p.locator('form.auth button.primary').click();
