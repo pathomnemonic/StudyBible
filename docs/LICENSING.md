@@ -42,3 +42,9 @@ Each edition's `attribution` string is displayed under every chapter; each study
 | Noto Emoji Animation (Google) | `public/arcade/anim` (resized to 144 px, frames thinned) | CC BY 4.0, © Google. Credit shown on the Games page. https://googlefonts.github.io/noto-emoji-animation/ |
 | Lilita One, Fredoka, Pixelify Sans (fonts) | npm `@fontsource/lilita-one`, `@fontsource-variable/fredoka`, `@fontsource/pixelify-sans` | SIL Open Font License 1.1 |
 Fetched from `raw.githubusercontent.com/microsoft/fluentui-emoji` and `fonts.gstatic.com/s/e/notoemoji` on 2026-11-17. Both are redistributable with attribution; the images were only resized and re-encoded.
+
+## Native plugin under a file-level copyleft licence
+
+| What | Where | Licence |
+|---|---|---|
+| `@capgo/native-purchases` 7.19.3 (the iOS tip jar's In-App Purchase calls) | npm; iOS only (Android excludes it in `capacitor.config.ts`) | MPL-2.0. Used unmodified, so the only duty is that its source stays available, which it is (npm and github.com/Cap-go/capacitor-native-purchases). If its files are ever modified, the modified files must be published under MPL-2.0. |

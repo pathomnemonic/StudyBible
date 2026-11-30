@@ -2,8 +2,9 @@
 import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { parseRefs } from '../../src/lib/refs';
 import { pickArt, type ArtHints, type ArtWork } from '../../src/lib/dayCard/art';
+import { fileURLToPath } from 'node:url';
 
-const DATA = new URL('../../public/', import.meta.url).pathname;
+const DATA = fileURLToPath(new URL('../../public/', import.meta.url));
 const readJson = <T>(p: string): T => JSON.parse(readFileSync(p, 'utf8')) as T;
 
 export const library = (): ArtWork[] => {

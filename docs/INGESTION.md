@@ -52,3 +52,7 @@ External resources: `data/curated/external-resources.json` (needs `reviewedBy`/`
 4. `npm run data:validate` and `npm test` check shape, anchors, rights records and the Bible-text audit (`scripts/verify/editions.ts`).
 5. The offline pack manifest (`public/data/manifest.json`) is rebuilt by the same step; it lists each file's size and checksum. A rebuild from unchanged sources should leave `git diff` empty except for the `generated` date: review any other diff before committing.
 6. Record what changed in `docs/CHANGELOG.md`.
+
+## Reader margin index
+
+`npx vite-node scripts/launch/make-density.ts` rebuilds `public/data/density/` (the reader's margin counts, which ship in the store builds) after any change to the commentaries, the library's Scripture index, the resource links or the Catechism links. `tests/density.test.ts` fails if it is stale.

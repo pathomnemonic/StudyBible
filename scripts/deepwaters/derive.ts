@@ -7,9 +7,10 @@ import { HAND_PROMPTS, BANK_SIZE, BASE_PROMPTS, isEverydayPrompt, themeCaps } fr
 import { buildPools } from '../../src/data/deepWatersPools';
 import { chooseDerived, materialize } from '../../src/lib/deepWatersDerive';
 import { isEverydayRule } from '../../src/data/deepWatersEveryday';
+import { fileURLToPath } from 'node:url';
 
-const FILE = new URL('../../src/data/deepWaters.derived.json', import.meta.url).pathname;
-const PACK_FILE = new URL('../../src/data/deepWaters.packs.derived.json', import.meta.url).pathname;
+const FILE = fileURLToPath(new URL('../../src/data/deepWaters.derived.json', import.meta.url));
+const PACK_FILE = fileURLToPath(new URL('../../src/data/deepWaters.packs.derived.json', import.meta.url));
 const pools = buildPools(HAND_PROMPTS);
 const entries = chooseDerived(pools, BANK_SIZE - BASE_PROMPTS.filter(isEverydayPrompt).length, themeCaps, BASE_PROMPTS, isEverydayRule);
 // the questions that are not asked in the daily game go to the special packs: the same lists with the rules the daily game leaves out, then the hard letter puzzles

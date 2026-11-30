@@ -151,6 +151,46 @@ describe('sync', () => {
     ] });
     expect(r.body.rejected).toBe(2);
   });
+
+  // The same rules as the Supabase backend (PR #106), which had them and their tests first; this server had neither.
+  it('treats a deletion of a record it never held as a no-op that stores nothing and uses no allowance', async () => {
+    const c = new Client();
+    await c.call('POST', '/api/auth/register', { email: 'ghost@example.com', password: PW });
+    const ghosts = Array.from({ length: 50 }, (_, i) => ({ table: 'notes', uid: `ghost-${i}`, updatedAt: 1, deleted: true, payload: {} }));
+    const r = await c.call('POST', '/api/sync', { cursor: 0, changes: ghosts });
+    expect(r.body.rejected).toBe(0);
+    expect((await c.call('POST', '/api/sync', { cursor: 0, changes: [] })).body.changes).toEqual([]);
+    const stats = (await c.call('GET', '/api/account/stats')).body;
+    expect(stats.tables).toEqual([]);
+    expect(stats.bytes).toBe(0);
+    // a deletion of a record it does hold is stored as before, so other devices learn of it
+    await c.call('POST', '/api/sync', { cursor: 0, changes: [{ table: 'notes', uid: 'real', updatedAt: 2, payload: { body: 'x' } }] });
+    await c.call('POST', '/api/sync', { cursor: 0, changes: [{ table: 'notes', uid: 'real', updatedAt: 3, deleted: true, payload: {} }] });
+    const after = (await c.call('POST', '/api/sync', { cursor: 0, changes: [] })).body.changes;
+    expect(after.map((x: any) => [x.uid, x.deleted])).toEqual([['real', true]]);
+  });
+
+  it('counts a record’s size in bytes, not characters', async () => {
+    const c = new Client();
+    await c.call('POST', '/api/auth/register', { email: 'bytes@example.com', password: PW });
+    const wide = 'é'.repeat(140_000); // 140,000 characters, about 280,000 bytes: over the 256 KB limit
+    expect((await c.call('POST', '/api/sync', { cursor: 0, changes: [{ table: 'notes', uid: 'wide', updatedAt: 1, payload: { body: wide } }] })).body.rejected).toBe(1);
+    const narrow = 'e'.repeat(140_000); // the same length in plain letters is well under it
+    expect((await c.call('POST', '/api/sync', { cursor: 0, changes: [{ table: 'notes', uid: 'narrow', updatedAt: 1, payload: { body: narrow } }] })).body.rejected).toBe(0);
+    const stats = (await c.call('GET', '/api/account/stats')).body;
+    expect(stats.bytes).toBeGreaterThan(140_000);
+    // editing a record replaces its size instead of adding to it
+    await c.call('POST', '/api/sync', { cursor: 0, changes: [{ table: 'notes', uid: 'narrow', updatedAt: 2, payload: { body: 'short' } }] });
+    expect((await c.call('GET', '/api/account/stats')).body.bytes).toBeLessThan(100);
+  });
+
+  it('refuses more than 1,000 changes in one request', async () => {
+    const c = new Client();
+    await c.call('POST', '/api/auth/register', { email: 'many@example.com', password: PW });
+    const many = Array.from({ length: 1001 }, (_, i) => ({ table: 'notes', uid: `n-${i}`, updatedAt: 1, payload: { body: 'x' } }));
+    expect((await c.call('POST', '/api/sync', { cursor: 0, changes: many })).status).toBe(413);
+    expect((await c.call('POST', '/api/sync', { cursor: 0, changes: many.slice(0, 1000) })).body.rejected).toBe(0);
+  });
   it('refuses records whose shape is wrong, and unsafe links', async () => {
     const c = new Client();
     await c.call('POST', '/api/auth/register', { email: 'shape@example.com', password: PW });

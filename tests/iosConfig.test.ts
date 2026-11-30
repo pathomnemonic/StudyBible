@@ -19,8 +19,15 @@ describe('the iOS build setup', () => {
     expect(yaml).toMatch(/submit_to_testflight:\s*true/);
     expect(yaml).toMatch(/distribution_type:\s*app_store/);
   });
-  it('builds the store app with no sync server and without telemetry hooks for native', () => {
-    expect(yaml).toMatch(/VITE_LOCAL_ONLY:\s*"1"/);
-    expect(yaml).not.toMatch(/VITE_ACCOUNTS/);
+  it('builds the store app with accounts on the shared Supabase project, no self-hosted server, and only the public key', () => {
+    // accounts and sync were switched on for the store app in build 5 (on the one shared project); the self-hosted server is never looked for
+    const ios = yaml.slice(yaml.indexOf('ios-release:'), yaml.indexOf('android-release:'));
+    expect(ios).toMatch(/VITE_LOCAL_ONLY:\s*"1"/);
+    expect(ios).not.toMatch(/VITE_API_BASE/);
+    expect(ios).toMatch(/VITE_ACCOUNTS:\s*"1"/);
+    expect(ios).toMatch(/VITE_SUPABASE_URL:\s*https:\/\/replaqmcwynrxclunkck\.supabase\.co\s/);
+    expect(ios).toMatch(/VITE_SUPABASE_ANON_KEY:\s*sb_publishable_[A-Za-z0-9_-]{20,}\s/);
+    // a secret key (sb_secret_…, or a service-role JWT) must never be in a file that ships to the app
+    expect(yaml).not.toMatch(/sb_secret_|service_role/);
   });
 });

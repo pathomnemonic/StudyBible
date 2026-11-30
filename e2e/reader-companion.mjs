@@ -31,13 +31,15 @@ for (const vp of [{ width: 360, height: 740, text: 1 }, { width: 320, height: 70
   const overlap = await p.evaluate(() => { const d = document.querySelector('details.chapter-companion').getBoundingClientRect(); const v = [...document.querySelectorAll('[data-v]')].map((e) => e.getBoundingClientRect()).find((r) => r.height > 4); return v ? Math.min(d.bottom, v.bottom) - Math.max(d.top, v.top) : null; });
   if (overlap === null) fail(`${tag}: no verse was found to compare against (the selector is out of date)`);
   if (overlap > 4) fail(`${tag}: About this chapter overlaps the verses by ${Math.round(overlap)}px`);
-  // 4. the toolbox dropdown layers above it and Escape closes the dropdown, not the page
+  // 4. the toolbox (a drawer, since the first version of the reader; this step looked only for a dropdown menu and so never ran)
+  //    layers above it, and Escape closes the toolbox, not the page
   await p.locator('button[aria-label^="Toolbox"]').click(); await p.waitForTimeout(300);
-  const z = await p.evaluate(() => { const m = document.querySelector('[role=menu], .menu-list, .tool-menu-list'); if (!m) return null; const r = m.getBoundingClientRect(); const top = document.elementFromPoint(r.left + r.width / 2, r.top + Math.min(20, r.height / 2)); return !!top && (m === top || m.contains(top)); });
+  const z = await p.evaluate(() => { const m = document.querySelector('[role=dialog][aria-label="Toolbox"], [role=menu], .menu-list, .tool-menu-list'); if (!m) return null; const r = m.getBoundingClientRect(); const top = document.elementFromPoint(r.left + r.width / 2, r.top + Math.min(20, r.height / 2)); return !!top && (m === top || m.contains(top)); });
   if (z === null) fail(`${tag}: the toolbox menu did not appear at all`);
   if (z === false) fail(`${tag}: the toolbox menu is under other content`);
   await p.keyboard.press('Escape'); await p.waitForTimeout(300);
   if (!/\/read\/webc\/JHN\/1/.test(await p.evaluate(() => location.hash))) fail(`${tag}: Escape in the menu should not leave the chapter`);
+  if (await p.locator('[role=dialog][aria-label="Toolbox"]').count()) fail(`${tag}: Escape should close the toolbox`);
   // 5. next chapter: it opens by itself again if that chapter has content, and a chapter with nothing keeps it closed
   await p.goto(`${BASE}/#/read/webc/JHN/2`); await p.waitForTimeout(1800);
   const open2 = await isOpen().catch(() => null);

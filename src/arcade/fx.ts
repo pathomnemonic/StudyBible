@@ -102,7 +102,8 @@ export function countUp(el: HTMLElement, ms = 900) {
   if (target < 2 || target > 100000) return;
   const start = performance.now();
   const step = (now: number) => {
-    const t = Math.min(1, (now - start) / ms);
+    // the frame time requestAnimationFrame passes can be a little earlier than `start`; unclamped, the first frame showed "-1"
+    const t = Math.max(0, Math.min(1, (now - start) / ms));
     if (!node.isConnected) return;
     node.textContent = t < 1 ? String(Math.round(target * (1 - Math.pow(1 - t, 3)))) : original;
     if (t < 1) requestAnimationFrame(step);

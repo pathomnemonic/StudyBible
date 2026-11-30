@@ -4,7 +4,6 @@ import { Link } from 'react-router-dom';
 import { providers, type StudyItem } from '../study/providers';
 import { getCccScripture } from '../data/ccc';
 import { getJson } from '../data/loader';
-import { parseRefs } from '../lib/refs';
 import { anchorToNative } from '../lib/bibleText';
 import type { EditionRecord } from '../data/loader';
 import type { Ref } from '../lib/refs';
@@ -45,15 +44,15 @@ export default function ChapterCompanion({ book, anchorChapters, chapterRef, edi
     // the reader's own date, not UTC (in the Americas the UTC date is already tomorrow by late afternoon, which dropped today's Mass)
     const today = isoToday();
     const year = Number(today.slice(0, 4));
-    Promise.all([year, year + 1].map((y) => getJson<{ days: Record<string, { t: string; r: Record<string, string> }> }>(`lectionary/${y}.json`, true).catch(() => null))).then((yrs) => {
+    Promise.all([import('../liturgy/readings'), ...[year, year + 1].map((y) => getJson<{ days: Record<string, { t: string; r: Record<string, string> }> }>(`lectionary/${y}.json`, true).catch(() => null))]).then(([{ massCites }, ...yrs]) => {
       if (!live) return;
       const out: Mass[] = [];
       for (const y of yrs) for (const [date, d] of Object.entries(y?.days ?? {}).sort()) {
         if (date < today || out.length >= 3) continue;
         for (const [slot, txt] of Object.entries(d.r)) {
           if (!SLOT[slot]) continue;
-          const p = parseRefs(txt);
-          if (p.ok && p.refs.some(({ ref }) => ref.book === book && ref.c1 <= Math.max(...anchorChapters) && ref.c2 >= Math.min(...anchorChapters))) { out.push({ date, slot }); break; }
+          // the Lectionary cites the Hebrew numbering (Psalm 23 is the Vulgate's 22): compare in the anchor numbering this page uses
+          if (massCites(slot, txt, book, anchorChapters)) { out.push({ date, slot }); break; }
         }
       }
       setMass(out);

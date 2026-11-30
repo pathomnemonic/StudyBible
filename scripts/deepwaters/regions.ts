@@ -7,8 +7,9 @@ import { BOOKS } from '../../src/lib/canon';
 import { tiersByFamiliarity } from '../../src/lib/deepWatersRarity';
 import { deepTokens } from '../../src/lib/deepWatersTokens';
 import type { DeepPrompt } from '../../src/data/deepWaters';
+import { fileURLToPath } from 'node:url';
 
-const ROOT = new URL('../../', import.meta.url).pathname;
+const ROOT = fileURLToPath(new URL('../../', import.meta.url));
 interface Pl { n: string; c?: string; r?: string; lat?: number; lon?: number; nv: number }
 const places = JSON.parse(readFileSync(ROOT + 'public/data/maps/places.json', 'utf8')) as Pl[];
 const bookDir = ROOT + 'public/data/maps/by-book/';

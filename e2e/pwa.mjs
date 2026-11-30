@@ -10,9 +10,10 @@ const m = await (await p.request.get(`${BASE}/manifest.webmanifest`)).json();
 for (const k of ['id', 'name', 'short_name', 'start_url', 'scope', 'display', 'icons', 'categories']) if (!m[k]) fail('manifest lacks ' + k);
 if (!m.icons.some((i) => i.purpose === 'maskable')) fail('no maskable icon');
 for (const i of m.icons) { const r = await p.request.get(`${BASE}/${i.src}`); if (!r.ok()) fail('icon 404 ' + i.src); }
-await p.waitForTimeout(1500);
-const sw = await p.evaluate(async () => !!(await navigator.serviceWorker.getRegistration()));
-if (!sw) fail('service worker not registered');
+// registered is not enough for the offline reload below: wait (up to 20 s on a busy runner) until the worker is active,
+// otherwise the reload can go to the network before the worker can answer it (flaky ERR_INTERNET_DISCONNECTED)
+const sw = await p.evaluate(() => Promise.race([navigator.serviceWorker.ready.then((r) => !!r.active), new Promise((r) => setTimeout(() => r(false), 20000))]));
+if (!sw) fail('service worker not registered and active');
 if (!(await p.locator('#install').innerText()).match(/Install/)) fail('install text');
 // offline reload still renders the app
 await ctx.setOffline(true); await p.reload(); await p.waitForTimeout(1500);

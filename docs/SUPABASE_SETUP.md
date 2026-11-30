@@ -52,7 +52,7 @@ Everything above was tested **in-process**: the SQL in a real Postgres (PGlite) 
 2. **Authorized redirect URI** on that client: `https://replaqmcwynrxclunkck.supabase.co/auth/v1/callback`.
 3. In Supabase, Authentication, Providers, Google: switch it on and paste the client id and secret.
 4. Each app's own address must be on the redirect list (StudyBible: `https://pathomnemonic.github.io/StudyBible/`). The app asks for it as its return address.
-5. Apple's sign-in (required in the iOS app if Google is offered) is set up the same way, later.
+5. Apple's sign-in: the provider is on in the project. The iOS app signs in through the native Apple sheet and hands Apple's identity token to Supabase (`signInWithIdToken`), so the provider's **client ids must include the app's bundle id `com.pathomnemonic.cathology`** (Authentication, Providers, Apple). No Apple secret key is needed for the native sheet; the web Apple button needs the provider's own Services ID and key, as for the other apps on the project.
 
 One Google client serves every app on the project. That is also why a Google sign-in is the same sign-in in every app, with a separate account in each.
 

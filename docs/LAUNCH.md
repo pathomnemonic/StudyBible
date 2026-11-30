@@ -27,7 +27,7 @@ The app is already an installable **PWA** (manifest, service worker, offline, up
 4. **iOS build**: set up for Codemagic cloud Macs (no local Mac); see `docs/IOS_BUILD.md` and `codemagic.yaml`. The manual route, if ever needed, on a Mac with Xcode:
    ```
    npm i @capacitor/ios && npm run build && npx cap add ios && npx cap sync ios
-   # replace the AppIcon set with store/ios/AppIcon/*, set the bundle id com.pathomnemonic.cathology and your team, then:
+   # the icon is already in ios/App/App/Assets.xcassets (goldfield, with seasonal alternates); set the bundle id com.pathomnemonic.cathology and your team, then:
    npx cap open ios       # Product > Archive > Distribute to App Store Connect
    ```
 5. Fill the listings from `store/*/listing.md`, upload `store/` graphics, complete the rating and data-safety/privacy forms with the answers given.
@@ -44,7 +44,7 @@ The app is already an installable **PWA** (manifest, service worker, offline, up
   - The privacy policy address to enter in both stores: https://pathomnemonic.github.io/StudyBible/privacy.html (kept by Orion; it names the accounts, Drive backup, third-party content and children wording).
   - The terms of service address for the listings: https://pathomnemonic.github.io/StudyBible/terms.html (a draft; have it reviewed before launch).
   - Use the same not-for-profit line (`TIP_PROMISE` in `src/lib/tip.ts`) in the store description and on the Ko-fi page.
-  - The tip link is hidden inside the native app on purpose; check each store's current rules on tips and outside payment pages before showing it there.
+  - The tip (decided): fully free app, tip in Settings only. The web app and the Android app link to Ko-fi; the iOS app has an In-App Purchase tip jar instead (no Ko-fi link there). The tip products to create in App Store Connect are listed in `docs/BUILD5_READER_AND_ICON.md`.
   - The lessons for younger learners (Kindergarten to Grade 8) affect the age rating and, on Google Play, the audience and Families questions: decide the target audience deliberately.
   - Re-read the in-app sentences that say "there is no account" (Passport page, Widgets page, Help "Where is my data kept?") when accounts ship; they are true now and must stay true.
 - [ ] The iOS wrapper is set up (`@capacitor/*` 7.x in package.json, `ios/`, `codemagic.yaml`) but no store build has been made or tested yet; the Android wrapper is not added. See `docs/IOS_BUILD.md` for what blocks the first iOS build.

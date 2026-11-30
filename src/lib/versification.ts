@@ -39,11 +39,13 @@ export interface MapResult {
   /** Human-readable caveat when exact is false. */
   note?: string;
   /**
-   * The verse asked about is, by a verified rule, exactly the group v1..v2 on the other side (John 6:51 in modern Bibles is
-   * 6:51-52 in the Vulgate). A single verse cannot be named for it, so `exact` stays false, but a passage that starts or ends
-   * with this verse loses nothing when it takes the whole group.
+   * The verse is the first (`startsGroup`) or last (`endsGroup`) verse of a verified rule whose two sides differ in length:
+   * Matthew 17:14-15 in modern Bibles is the Vulgate's 17:14, and John 6:51 is the Vulgate's 6:51-52 (a one-verse side is both
+   * first and last). A passage that starts at the first, or ends at the last, takes whole verses and nothing beyond, so that end
+   * is exact; one that starts or ends inside the group (Matthew 17:15 alone) is not, and `exact` itself stays false.
    */
-  whole?: boolean;
+  startsGroup?: boolean;
+  endsGroup?: boolean;
 }
 
 interface Index {
@@ -97,7 +99,8 @@ export function toAnchor(scheme: Scheme, book: string, c: number, v: number): Ma
         const nlen = r[3] - r[2];
         const note = caveat(idx, book, c);
         if (len === nlen) return { c: r[4], v1: r[5] + (v - r[2]), v2: r[5] + (v - r[2]), exact: !note, note };
-        return { c: r[4], v1: r[5], v2: r[6], exact: false, note: note ?? 'This verse corresponds to a group of verses in the other numbering.', whole: !note && r[2] === r[3] && r[2] !== 0 };
+        const ok = !note && r[2] !== 0;
+        return { c: r[4], v1: r[5], v2: r[6], exact: false, note: note ?? 'This verse corresponds to a group of verses in the other numbering.', startsGroup: ok && v === r[2], endsGroup: ok && v === r[3] };
       }
     }
     return identity(c, v, false, 'Outside the verified mapping for this chapter.');
@@ -119,7 +122,8 @@ export function fromAnchor(scheme: Scheme, book: string, c: number, v: number): 
         const nlen = r[3] - r[2];
         const note = caveat(idx, book, r[1]);
         if (len === nlen) return { c: r[1], v1: r[2] + (v - r[5]), v2: r[2] + (v - r[5]), exact: !note, note };
-        return { c: r[1], v1: r[2], v2: r[3], exact: false, note: note ?? 'This verse corresponds to a group of verses in the other numbering.', whole: !note && r[5] === r[6] && r[2] !== 0 };
+        const ok = !note && r[2] !== 0;
+        return { c: r[1], v1: r[2], v2: r[3], exact: false, note: note ?? 'This verse corresponds to a group of verses in the other numbering.', startsGroup: ok && v === r[5], endsGroup: ok && v === r[6] };
       }
     }
     // Never clamp an unmapped verse to a nearby one. Preserve its address and disclose that it cannot be placed.
@@ -204,8 +208,10 @@ export function convertRef(from: Scheme, to: Scheme, r: Ref): { ref: Ref; exact:
       c2: end ? end.c : endChapter,
       v2: end ? end.v2 : r.v1 === undefined ? undefined : start.v2,
     },
-    // a passage is carried exactly when each end is either one verse for one verse, or one verse for a whole verified group
-    exact: (start.exact || (!!start.whole && r.v1 !== undefined)) && (end ? end.exact || !!end.whole : true) && chapterRangeExact,
+    // A passage is carried exactly when each end lands on a whole verse of the other numbering: one verse for one, or the first
+    // (for the start) or last (for the end) verse of a verified group whose two sides differ in length.
+    // A bare verse inside a two-into-one join (Matthew 17:15) has no end of its own over there, so it stays inexact.
+    exact: (start.exact || (r.v1 !== undefined && !!start.startsGroup)) && (end ? end.exact || !!end.endsGroup : true) && chapterRangeExact,
   };
 }
 

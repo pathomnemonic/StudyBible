@@ -8,6 +8,7 @@
 //  - Memorize never shows another card's text while a slow passage loads
 // Needs the built app on BASE (default http://localhost:4173).
 import { chromium } from 'playwright';
+import { isUnverified } from './lib/unverified.mjs';
 const BASE = process.env.BASE ?? 'http://localhost:4173';
 const fail = (m) => { console.error('FAIL', m); process.exit(1); };
 const b = await chromium.launch();
@@ -127,6 +128,7 @@ const memCount = (p) => p.evaluate(() => new Promise((res, rej) => { const r = i
   const { ctx, p } = await page('webc');
   // this lesson's key verse is Micah 5:2, in a chapter whose numbering is still unverified (the lesson on John 6 used here before
   // is now added without asking, correctly: John 6 was verified in the fourth cycle)
+  if (!isUnverified('MIC', 5)) fail('Micah 5 is now verified, so lesson 9-4-3 no longer tests a held-back key verse: choose a lesson whose key verse is in a chapter still listed as unverified');
   await p.goto(`${BASE}/#/study/curriculum/9/9-4-3`);
   await p.locator('button,[role=tab]', { hasText: /^Whole lesson$/ }).first().click();
   await p.locator('button', { hasText: /Mark done/ }).first().click();

@@ -22,8 +22,15 @@ const realClient: GetClient = (() => {
   })));
 })();
 
-/** the address Supabase's emails send people back to: this app's own address (it must be on the project's redirect list) */
-const here = () => (typeof location === 'undefined' ? '' : location.origin + location.pathname);
+/**
+ * The address Supabase's emails and web sign-ins send people back to (it must be on the project's redirect list). On the web, this
+ * app's own address. In the iOS and Android apps the app's address is capacitor://localhost or http://localhost, which no email link
+ * or browser can return to, so links go to the web app instead: the person confirms or resets there, then signs in with their
+ * password in the app.
+ */
+const WEB_APP = 'https://pathomnemonic.github.io/StudyBible/';
+const native = () => { try { return !!(globalThis as { Capacitor?: { isNativePlatform?: () => boolean } }).Capacitor?.isNativePlatform?.(); } catch { return false; } };
+const here = () => (typeof location === 'undefined' ? '' : native() || !/^https?:$/.test(location.protocol) ? WEB_APP : location.origin + location.pathname);
 
 /** the message the app recognises as "signed in, but no StudyBible account" */
 export const NO_ACCOUNT = 'You do not have a StudyBible account yet. Create one to sync.';
@@ -91,9 +98,20 @@ export function createSupabaseApi(getClient: GetClient = realClient) {
 
   return {
     backend: 'supabase' as 'server' | 'supabase',
-    // the native Apple sheet talks to the self-hosted server only; this backend's providers are not set up yet
-    appleNativeSignIn: async () => { throw new ApiError(404, 'Not available with this sign-in service.'); },
-    appleCode: async () => { throw new ApiError(404, 'Not available with this sign-in service.'); },
+    /**
+     * The iOS Apple sheet: Apple's identity token goes to Supabase, which checks it against Apple's keys, the app's bundle id (one of the
+     * Apple provider's client ids on the project) and the nonce. Apple was given the nonce's SHA-256; Supabase is given the raw nonce.
+     * The person is then signed in exactly as by email, and `me` offers to create their StudyBible account if they have none yet.
+     */
+    appleNativeSignIn: async (body: { identityToken: string; nonce: string; code?: string; link?: boolean }) => {
+      let r;
+      try { r = await (await auth()).signInWithIdToken({ provider: 'apple', token: body.identityToken, nonce: body.nonce }); } catch (e) { return fail(e); }
+      if (r.error) return fail(r.error);
+      if (!r.data?.user) throw new ApiError(401, 'Apple did not sign you in. Please try again.');
+      return { user: mapUser(r.data.user) };
+    },
+    // the self-hosted server kept Apple's refresh code to revoke it later; Supabase keeps its own record of the sign-in, so there is nothing to hand over
+    appleCode: async (_code?: string) => ({ ok: true }),
     /** which sign-in services the project has switched on (the public settings page; no sign-in needed). Nothing else is contacted. */
     health: async () => {
       let oauth: SignInProvider[] = [];

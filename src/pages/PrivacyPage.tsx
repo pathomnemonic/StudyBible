@@ -1,4 +1,5 @@
 import { accountsEnabled } from '../lib/accountsFlag';
+import { supabaseConfigured } from '../sync/supabaseApi';
 import { Link } from 'react-router-dom';
 
 const OUT: [string, string, string][] = [
@@ -19,6 +20,8 @@ const OUT: [string, string, string][] = [
 
 /** only listed when accounts are switched on (src/lib/accountsFlag.ts) */
 const SYNC_ROW: [string, string, string] = ['Sign in to sync (you turn it on)', 'The sync server you enter', 'Your account and your synced notes, highlights, journal and progress.'];
+/** the same row when the build uses the developer's shared account service (src/sync/supabaseApi.ts) */
+const SYNC_ROW_SHARED: [string, string, string] = ['Sign in to sync (you turn it on)', 'Supabase, the account service this app’s developer uses for all their apps (servers in Canada); Apple, if you choose Sign in with Apple', 'Your email address and your synced notes, highlights, journal and progress. Stored so that you, signed in, can reach them; not end-to-end encrypted. Delete them from the Account page at any time.'];
 
 /** What stays on your device, what leaves it and when, in plain words. */
 export default function PrivacyPage() {
@@ -38,7 +41,7 @@ export default function PrivacyPage() {
       <div className="card" style={{ padding: 0, overflowX: 'auto' }}>
         <table className="priv-table">
           <thead><tr><th scope="col">When you…</th><th scope="col">It talks to</th><th scope="col">What it sees</th></tr></thead>
-          <tbody>{[...OUT, ...(accountsEnabled() ? [SYNC_ROW] : [])].map(([a, b, c]) => <tr key={a}><th scope="row">{a}</th><td>{b}</td><td>{c}</td></tr>)}</tbody>
+          <tbody>{[...OUT, ...(accountsEnabled() ? [supabaseConfigured() ? SYNC_ROW_SHARED : SYNC_ROW] : [])].map(([a, b, c]) => <tr key={a}><th scope="row">{a}</th><td>{b}</td><td>{c}</td></tr>)}</tbody>
         </table>
       </div>
       <h2>Your choices</h2>

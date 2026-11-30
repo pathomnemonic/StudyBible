@@ -31,4 +31,37 @@ describe('margin counts', () => {
     expect(rows.every((r) => Number.isFinite(r.max) && r.max >= 0)).toBe(true);
     expect(rows.length).toBeGreaterThan(1000);
   }, 600000);
+
+  it('the shipped index (data/density) equals a fresh count of every chapter, with and without Haydock (run: npx vite-node scripts/launch/make-density.ts)', async () => {
+    const { computeVerseResourceCounts } = await import('../src/study/density');
+    const ed = JSON.parse(readFileSync('public/data/editions.json', 'utf8')) as { editions: { id: string; verseCounts: Record<string, number[]> }[] };
+    const vul = ed.editions.find((e) => e.id === 'vulgate')!;
+    let nonEmpty = 0;
+    for (const [book, chs] of Object.entries(vul.verseCounts)) {
+      const idx = JSON.parse(readFileSync(`public/data/density/${book}.json`, 'utf8'));
+      for (let c = 1; c <= chs.length; c++) {
+        const row = idx.c[String(c)];
+        expect(row?.n, `${book} ${c}`).toBe(chs[c - 1]);
+        const base = new Map<number, number>(row.b);
+        const all = new Map<number, number>(row.b);
+        for (const [v, n] of row.h) all.set(v, (all.get(v) ?? 0) + n);
+        const sorted = (m: Map<number, number>) => [...m.entries()].filter(([, n]) => n > 0).sort((a, b) => a[0] - b[0]);
+        expect(sorted(base), `${book} ${c} without Haydock`).toEqual(sorted(await computeVerseResourceCounts(book, c, chs[c - 1], false)));
+        expect(sorted(all), `${book} ${c} with Haydock`).toEqual(sorted(await computeVerseResourceCounts(book, c, chs[c - 1], true)));
+        if (row.b.length) nonEmpty++;
+      }
+    }
+    expect(nonEmpty).toBeGreaterThan(900); // the index really holds counts, not an empty file per chapter
+  }, 600000);
+  it('the reader reads the index, not the commentaries', async () => {
+    const asked: string[] = [];
+    const real = globalThis.fetch;
+    globalThis.fetch = (async (url: string) => { asked.push(String(url)); return real(url); }) as typeof fetch;
+    try {
+      const { verseResourceCounts } = await import('../src/study/density');
+      await verseResourceCounts('LUK', 2, 52, true);
+    } finally { globalThis.fetch = real; }
+    expect(asked.filter((u) => /density\/LUK\.json/.test(u)).length).toBeLessThanOrEqual(1);
+    expect(asked.filter((u) => /commentary|library|resources|ccc-links/.test(u))).toEqual([]);
+  });
 });

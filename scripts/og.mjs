@@ -4,8 +4,9 @@
  */
 import { chromium } from 'playwright';
 import fs from 'node:fs';
+import { fileURLToPath } from 'node:url';
 const BASE = process.env.BASE || 'http://localhost:4182';
-const OUT = new URL('../public/og/', import.meta.url).pathname;
+const OUT = fileURLToPath(new URL('../public/og/', import.meta.url));
 fs.mkdirSync(OUT, { recursive: true });
 const browser = await chromium.launch({ args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist', '--enable-webgl'] });
 const page = await (await browser.newContext({ viewport: { width: 1200, height: 630 }, deviceScaleFactor: 1 })).newPage();

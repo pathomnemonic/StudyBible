@@ -1,5 +1,6 @@
 // Collection templates, the question inbox (look it up, mark answered), the weekly review, Sunday buttons on the readings page and the offline readiness card.
 import { chromium } from 'playwright';
+import { unverifiedPassage } from './lib/unverified.mjs';
 const BASE = process.env.BASE ?? 'http://localhost:4173';
 const b = await chromium.launch(); const ctx = await b.newContext({ viewport: { width: 1100, height: 1300 } });
 await ctx.addInitScript(() => { if (!sessionStorage.getItem('seeded')) { localStorage.setItem('sb:tour', '1'); localStorage.setItem('sb:setup', '2'); localStorage.setItem('sb:audienceAsked', '1'); sessionStorage.setItem('seeded', '1'); } });
@@ -140,8 +141,9 @@ if (!/Marian passages \(copy\)/i.test(await p.locator('.page').innerText())) fai
 await p.locator('a', { hasText: /^Marian passages$/ }).first().click(); await p.waitForSelector('.cp-list');
 const originalCollectionUrl = p.url();
 const beforePassageCount = await p.locator('.cp-list li').count();
-// Romans 14 is still unverified (John 6, used here before, was verified in the fourth cycle and is now added, correctly)
-await p.locator('input[placeholder="John 6:51-58"]').fill('Romans 14:1-10');
+// a passage in a chapter the shipped numbering table still lists as unverified (John 6 was the example until it was verified)
+const held = unverifiedPassage([{ text: 'Romans 14:1-10', book: 'ROM', chapter: 14 }, { text: 'Micah 5:1-4', book: 'MIC', chapter: 5 }, { text: 'Wisdom 5:1-5', book: 'WIS', chapter: 5 }, { text: 'Haggai 1:1-6', book: 'HAG', chapter: 1 }, { text: 'Amos 6:1-7', book: 'AMO', chapter: 6 }]);
+await p.locator('input[placeholder="John 6:51-58"]').fill(held.text);
 await p.locator('.cp-add label').filter({ hasText: 'A passage or range' }).getByRole('button', { name: 'Add' }).click();
 await p.getByText(/cannot be added automatically/i).waitFor();
 if (await p.locator('.cp-list li').count() !== beforePassageCount) fail('an unverified English/KJV passage must not be added to an anchor-numbered collection');

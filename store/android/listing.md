@@ -16,6 +16,8 @@ YOURS: notes, highlights, journal and memorization stay on your device. No ads, 
 
 Works offline. Backups are a file you keep. Optional sync only if you set up your own server.
 
+FREE AND NOT FOR PROFIT: everything in Cathology is free, with no paywalls and nothing locked. This is a not-for-profit project. Any tips are put back into keeping the app and site running (hosting and upkeep) and into helping other people find it. None of it is kept as profit.
+
 ## Data safety form (answers)
 * Data collected: **None.** Data shared: **None.** Everything stays on the device. **(True only while accounts are switched off. If accounts ship, replace this with the answers in docs/LAUNCH.md.)**
 * Optional features that contact third parties only when the person uses them (word look-ups, podcasts, videos, maps): disclosed in the in-app Privacy page. Declare "No data collected" and add the privacy URL.

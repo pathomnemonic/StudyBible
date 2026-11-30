@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { existsSync, readFileSync, statSync } from 'node:fs';
 import { PNG_SIZES } from './fixtures/launchSizes';
+import { TIP_PROMISE } from '../src/lib/tip';
 
 const pngSize = (f: string) => { const b = readFileSync(f); return [b.readUInt32BE(16), b.readUInt32BE(20)]; };
 const read = (f: string) => readFileSync(f, 'utf8');
@@ -13,7 +14,8 @@ describe('launch kit', () => {
     }
   });
   it('iOS 1024 icon has no alpha channel', () => {
-    const b = readFileSync('store/ios/AppIcon/AppIcon-1024.png');
+    // the icon Xcode actually builds into the app (the goldfield, PR #36), not a copy kept elsewhere
+    const b = readFileSync('ios/App/App/Assets.xcassets/AppIcon.appiconset/AppIcon-512@2x.png');
     const colorType = b[25]; // PNG IHDR colour type: 2 = RGB, 6 = RGBA, 3 = palette
     expect([2, 3]).toContain(colorType);
   });
@@ -22,6 +24,9 @@ describe('launch kit', () => {
     for (const k of ["id: 'com.pathomnemonic.cathology'", "display: 'standalone'", "categories:", "purpose: 'maskable'", "scope:"]) expect(v, k).toContain(k);
     expect(read('index.html')).toMatch(/apple-touch-icon/);
     expect(read('index.html')).toMatch(/apple-mobile-web-app-capable/);
+  });
+  it('both store descriptions carry the app’s own not-for-profit promise, word for word', () => {
+    for (const f of ['store/ios/listing.md', 'store/android/listing.md']) expect(read(f), f).toContain(TIP_PROMISE);
   });
   it('store listing fields respect the stores’ limits', () => {
     const a = read('store/android/listing.md');

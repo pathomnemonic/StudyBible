@@ -2,8 +2,9 @@ import { describe, expect, it } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { norm } from '../scripts/chains/verify';
+import { fileURLToPath } from 'node:url';
 
-const ROOT = new URL('../', import.meta.url).pathname;
+const ROOT = fileURLToPath(new URL('../', import.meta.url));
 const data = JSON.parse(readFileSync(join(ROOT, 'public/data/hymns/hymns.json'), 'utf8')) as { hymns: any[] };
 const SEASONS = ['Pentecost', 'Lent and Holy Week', 'Easter', 'Corpus Christi and the Eucharist', 'Marian', 'All Souls and the dead', 'Thanksgiving'];
 const source = (f: string) => norm(readFileSync(join(ROOT, 'scripts/hymns/sources', f), 'utf8'));

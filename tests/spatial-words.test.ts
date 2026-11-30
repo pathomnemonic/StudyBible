@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { readdirSync, readFileSync, statSync } from 'node:fs';
 import { join } from 'node:path';
+import { fileURLToPath } from 'node:url';
 
 /**
  * Text that points at another part of the page ("the outline below", "the button above") breaks when that part is not shown:
@@ -19,7 +20,7 @@ const phrase = /(?:['"`>][^'"`<\n]*|^\s*[A-Z][^<>{}\n]*)\b(below|above)\b(?! the
 
 describe('words that point elsewhere on the page', () => {
   const found: Record<string, number> = {};
-  const root = new URL('../src/', import.meta.url).pathname;
+  const root = fileURLToPath(new URL('../src/', import.meta.url));
   for (const f of walk(root)) {
     const rel = f.slice(root.length);
     if (SKIP.test(rel)) continue;

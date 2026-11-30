@@ -3,9 +3,10 @@ import { readFileSync } from 'node:fs';
 import { buildSync } from 'esbuild';
 import { chromium, type Browser } from 'playwright';
 import type { DayCardSpec } from '../../src/lib/dayCard/draw';
+import { fileURLToPath } from 'node:url';
 
 let bundle: string | null = null;
-const code = () => (bundle ??= buildSync({ entryPoints: [new URL('../../src/lib/dayCard/draw.ts', import.meta.url).pathname], bundle: true, format: 'iife', globalName: 'DC', write: false, target: 'es2020' }).outputFiles[0].text);
+const code = () => (bundle ??= buildSync({ entryPoints: [fileURLToPath(new URL('../../src/lib/dayCard/draw.ts', import.meta.url))], bundle: true, format: 'iife', globalName: 'DC', write: false, target: 'es2020' }).outputFiles[0].text);
 
 export interface RenderJob { /** a picture behind the words makes a big PNG; JPEG is a tenth of the size and what the platforms re-encode to anyway */ format?: 'png' | 'jpeg'; spec: DayCardSpec; w: number; h: number; /** a picture file on disk (jpg or png), or none for the flat colour */ imagePath?: string | null; dim?: number }
 export interface Rendered { png: Buffer; fit: number }

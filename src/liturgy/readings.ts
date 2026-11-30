@@ -110,6 +110,10 @@ export function toItem(slot: Slot, text: string): ReadingItem {
   return { slot, text: text.replace(/\|/g, ' or '), refs, approximate, note };
 }
 
+/** Does a published Mass citation touch these anchor (Vulgate) chapters of a book? Read exactly as the readings page reads it. */
+export const massCites = (slot: string, text: string, book: string, anchorChapters: number[]) =>
+  toItem(slot as Slot, text).refs.some((ref) => ref.book === book && ref.c1 <= Math.max(...anchorChapters) && ref.c2 >= Math.min(...anchorChapters));
+
 export async function getUserLectionary(): Promise<Record<string, Partial<Record<Slot, string>>>> {
   const row = await db.cache.get('lectionary');
   const man = await db.cache.get('lectionary-manual');

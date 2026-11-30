@@ -1,4 +1,5 @@
 import { BRAND } from '../lib/brand';
+import { isoToday } from '../lib/day';
 import { AUTO_TABLES, KEYED_TABLES, db, newUid, quietly, syncFlags, type Bookmark, type Highlight, type HighlightColor, type Note, type Target } from './db';
 import { parseRefId, refId, type Ref } from '../lib/refs';
 import { BOOKS } from '../lib/canon';
@@ -361,7 +362,7 @@ export async function deleteAllData() {
 /** `only` narrows the export to notes carrying that tag; with no `only`, every note is exported */
 export async function exportNotesMarkdown(only?: { tag?: string }): Promise<string> {
   const notes = (await db.notes.orderBy('updatedAt').reverse().toArray()).filter((n) => !only?.tag || n.tags.includes(only.tag));
-  const lines = [`# My ${BRAND.name} notes`, '', `_Exported ${new Date().toISOString().slice(0, 10)}_`, ''];
+  const lines = [`# My ${BRAND.name} notes`, '', `_Exported ${isoToday()}_`, ''];
   for (const n of notes) {
     const where = n.targets
       .map((t) => {

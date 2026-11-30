@@ -3,6 +3,7 @@
 // Each saint: English label, aliases, the number of Wikipedia language editions that have an article (a cheap, offline stand-in for how well known a person is),
 // sex, occupations, countries, religious order and year of death. Nothing here is used by the game directly: scripts/deepwaters/saint-categories.ts turns it into lists.
 import { writeFileSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
 
 const ENDPOINT = 'https://query.wikidata.org/sparql';
 async function sparql(query: string): Promise<Record<string, { value: string }>[]> {
@@ -22,5 +23,5 @@ const multi = async (prop: string, key: 'occ' | 'country' | 'order') => {
 };
 await multi('P106', 'occ'); await multi('P27', 'country'); await multi('P611', 'order');
 for (const b of await sparql(`SELECT ?s ?a WHERE { ${SAINTS} ?s skos:altLabel ?a FILTER(LANG(?a)="en") }`)) { const s = saints[Q(b.s.value)]; if (s && !s.aliases.includes(b.a.value)) s.aliases.push(b.a.value); }
-writeFileSync(new URL('./cache/saints-wikidata.json', import.meta.url).pathname, JSON.stringify(saints));
+writeFileSync(fileURLToPath(new URL('./cache/saints-wikidata.json', import.meta.url)), JSON.stringify(saints));
 console.log(`saved ${Object.keys(saints).length} saints`);
