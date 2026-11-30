@@ -65,8 +65,9 @@ def run(native, book, chapters, show=True, achapters=None):
     return rows
 def fmt(vs): return '+'.join(f'{c}:{v}' for c,v,_ in vs) or '—'
 if __name__=='__main__':
-    native,book=sys.argv[1],sys.argv[2]; chs=[int(x) for x in sys.argv[3].split(',')]
-    ach=[int(x) for x in sys.argv[4].split(',')] if len(sys.argv)>4 else None
+    args=[a for a in sys.argv[1:] if not a.startswith('--')]  # flags may come anywhere
+    native,book=args[0],args[1]; chs=[int(x) for x in args[2].split(',')]
+    ach=[int(x) for x in args[3].split(',')] if len(args)>3 else None
     rows=run(native,book,chs,achapters=ach)
     full='--full' in sys.argv
     for k,(ns,es,s) in enumerate(rows):
