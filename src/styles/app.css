@@ -3766,6 +3766,10 @@ html[data-atm] .reader::before { opacity: 0.13; }
 .skeleton-list i { display: block; height: 64px; border-radius: 10px; background: linear-gradient(90deg, var(--hairline, #8883) 25%, #8885 50%, var(--hairline, #8883) 75%); background-size: 200% 100%; animation: skel 1.6s ease-in-out infinite; }
 @keyframes skel { to { background-position: -200% 0; } }
 @media (prefers-reduced-motion: reduce) { .skeleton-list i { animation: none; } }
+/* the reader's loading state: lines of text, not cards */
+.skeleton-chapter { gap: 9px; margin: 28px 0; min-height: 12em; }
+.skeleton-chapter i { height: 0.95em; border-radius: 4px; }
+.skeleton-chapter b { display: block; height: 0.6em; }
 
 /* Catechism reader */
 .ccc-para { display: grid; grid-template-columns: 3.2em 1fr; gap: 6px; padding: 6px 4px; border-radius: 8px; }

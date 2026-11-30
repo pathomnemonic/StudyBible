@@ -1,4 +1,6 @@
 import AddToCollection from '../components/AddToCollection';
+import { verseResourceCounts } from '../study/density';
+import { onDevice } from '../lib/onDevice';
 import { logHistory } from '../db/log';
 import { pageTitle } from '../lib/brand';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
@@ -54,7 +56,6 @@ import { artForChapter, type InlineFig } from '../study/inlineArt';
 import { useQuiet, endQuiet } from '../lib/quiet';
 import CompareModal from '../components/CompareModal';
 import ReadAloud from '../components/ReadAloud';
-import { verseResourceCounts } from '../study/density';
 import { getBooksInfo, sectionFor, type BookInfo } from '../study/refData';
 import { convertRef } from '../lib/versification';
 import { Link } from 'react-router-dom';
@@ -110,6 +111,20 @@ function PastSelf({ notes }: { notes: { id?: number; title?: string; body: strin
       <p className="small" style={{ margin: '6px 0' }}><strong>{old.title || 'Note'}:</strong> {old.body.slice(0, 280)}{old.body.length > 280 ? '…' : ''}</p>
       <Link className="small" to={`/library/notes/${old.id}`}>Open it and add what has changed →</Link>
     </details>
+  );
+}
+
+/**
+ * While a book loads: lines shaped like a chapter, shimmering, so the wait reads as work and not as a frozen screen. It appears only
+ * after a short delay, so a book already in memory (most switches) opens without a flash of it.
+ */
+function ChapterSkeleton({ label }: { label: string }) {
+  const [show, setShow] = useState(false);
+  useEffect(() => { const t = setTimeout(() => setShow(true), 180); return () => clearTimeout(t); }, []);
+  return (
+    <div className="skeleton-list skeleton-chapter" aria-busy="true" role="status" aria-label={label}>
+      {show && <>{[92, 100, 96, 100, 70, 0, 98, 100, 94, 60].map((w, k) => (w ? <i key={k} style={{ width: `${w}%` }} /> : <b key={k} />))}</>}
+    </div>
   );
 }
 
@@ -234,6 +249,8 @@ export default function ReadPage() {
     setStdNotes(new Map());
     if (!webcEd || webcEd.unalignedBooks?.[bk.id]) return;
     (async () => {
+      // borrowed notes are an extra: in the store app they are used only if WEB-C is already on the device, never fetched for them
+      if (!(await onDevice(`bible/webc/${bk.id}.json`)) || !live) return;
       const byAnchor = new Map<string, string[]>();
       for (const c of anchorChapters) {
         const at = await anchorChapterText(webcEd, bk.id, c);
@@ -813,7 +830,7 @@ export default function ReadPage() {
         )}
         {error && <div className="notice">{error}</div>}
         <ReadingBar book={bk.id} chapters={anchorChapters} />
-        {!currentData && !error && <div className="center-note">Loading {bk.name}…</div>}
+        {!currentData && !error && <ChapterSkeleton label={`Loading ${bk.name}…`} />}
         {currentData && chapterData && !parallelMode && (
           <article className="scripture" aria-label={`${bk.name} chapter ${chNum}`}>
             <h1 className="chapter-title has-art" data-reader-edition={edition.id} data-reader-book={bk.id} data-reader-chapter={chNum} data-reader-ready={chapterData ? "true" : "false"}>
