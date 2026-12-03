@@ -17,7 +17,7 @@ describe('the iOS build setup', () => {
     expect(yaml).not.toMatch(/^\s*triggering:/m);
     expect(yaml).toMatch(/submit_to_app_store:\s*false/);
     expect(yaml).toMatch(/submit_to_testflight:\s*true/);
-    expect(yaml).toMatch(/distribution_type:\s*app_store/);
+    expect(yaml).toMatch(/--type IOS_APP_STORE/);   // every App ID (app, watch, complications) gets an App Store distribution profile
   });
   it('builds the store app with accounts on the shared Supabase project, no self-hosted server, and only the public key', () => {
     // accounts and sync were switched on for the store app in build 5 (on the one shared project); the self-hosted server is never looked for
