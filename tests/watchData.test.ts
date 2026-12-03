@@ -86,3 +86,12 @@ describe('the committed watch packs are current', () => {
     for (const n of names) expect(readFileSync(join('watch/data', n), 'utf8') === readFileSync(join(out, n), 'utf8'), `${n} is out of date`).toBe(true);
   }, 60000);
 });
+
+describe('audio pack', () => {
+  const audio = JSON.parse(readFileSync('watch/data/audio.json', 'utf8')) as { devotion: string; title: string; seconds: number; url: string }[];
+  const devotions = JSON.parse(readFileSync('watch/data/devotions.json', 'utf8')).devotions as { id: string }[];
+  it('holds only the rosary sets and the Divine Mercy Chaplet, each matching a devotion', () => {
+    expect(audio.map((a) => a.devotion).sort()).toEqual(['divine-mercy', 'rosary-glorious', 'rosary-joyful', 'rosary-luminous', 'rosary-sorrowful']);
+    for (const a of audio) { expect(devotions.some((d) => d.id === a.devotion)).toBe(true); expect(a.url.startsWith('https://')).toBe(true); expect(a.seconds).toBeGreaterThan(60); }
+  });
+});

@@ -14,6 +14,13 @@ struct PrayHome: View {
             ForEach(["divine-mercy", "seven-sorrows", "angelus", "regina-caeli", "stations"], id: \.self) { id in
                 if let d = model.data.devotion(id) { NavigationLink { BeadView(devotion: d) } label: { Text(shortName(d.name)) } }
             }
+            // the recordings: only the Rosary sets and the Divine Mercy Chaplet, downloaded on demand
+            if let a = (model.todaysRosary?.id).flatMap({ model.data.audio(for: $0) }) {
+                NavigationLink { AudioView(track: a) } label: { Label("Listen to the Rosary", systemImage: "headphones") }
+            }
+            if let a = model.data.audio(for: "divine-mercy") {
+                NavigationLink { AudioView(track: a) } label: { Label("Listen to the Chaplet", systemImage: "headphones") }
+            }
             NavigationLink { DevotionList() } label: { Text("More devotions") }
             NavigationLink { PrayerList() } label: { Text("Prayers") }
             NavigationLink { NovenaList() } label: { Text("Novenas") }

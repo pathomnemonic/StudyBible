@@ -66,7 +66,7 @@ Date and day name; Douay-Rheims verse (cut at a whole verse, as on the share car
 
 ### 7. Audio
 - **Remote control for what plays on the phone** (Bible in a Year, podcasts, chant, hymns): play, pause, skip, speed.
-- **Standalone playback: not built.** The owner chose remote control only. The remote itself is also not built yet: it needs the phone app to publish what is playing.
+- **Standalone playback: only the Rosary and the Divine Mercy Chaplet** (the Creedal recordings the app already uses), downloaded on demand and kept until deleted. Nothing else is downloadable. The phone remote is not built yet: it needs the phone app to publish what is playing.
 
 ### 8. Settings on the watch
 Reminder times and which ones are on, haptic strength, season colour on or off, Rosary text on or off, Kid mode excluded entirely.

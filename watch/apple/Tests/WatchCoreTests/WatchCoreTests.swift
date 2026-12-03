@@ -330,4 +330,13 @@ final class CalendarAndHandoffTests: XCTestCase {
         XCTAssertEqual(hh.remaining(elapsed: 99999), 0)
         XCTAssertEqual(PrayerTimer.clock(605), "10:05")
     }
+
+    func testAudioPackIsOnlyRosaryAndMercy() throws {
+        let data = data()
+        let tracks = data.audioTracks
+        XCTAssertEqual(Set(tracks.map { $0.devotion }), ["rosary-joyful", "rosary-luminous", "rosary-sorrowful", "rosary-glorious", "divine-mercy"])
+        for t in tracks { XCTAssertNotNil(data.devotion(t.devotion)); XCTAssertTrue(t.url.hasPrefix("https://")) }
+        XCTAssertNotNil(data.audio(for: "divine-mercy"))
+        XCTAssertNil(data.audio(for: "stations"))
+    }
 }

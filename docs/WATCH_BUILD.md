@@ -13,7 +13,7 @@ What exists, how to build it, and what has **not** been run on a real watch. See
 | `scripts/ios/add_watch_target.rb` | Adds the watch app and widget targets to the Capacitor Xcode project at build time | Run against a copy of the project; targets, dependencies and embed phases came out as intended |
 | `plugins/watch-link` | Capacitor iOS plugin that carries the shared state over WatchConnectivity | Not compiled (needs Xcode and Capacitor) |
 | `src/lib/watchWire.ts`, `src/lib/watchLink.ts` | Web side of the link: maps the app's rows to the shared state and back; loaded only inside the iOS app | `watchWire.ts` has 12 tests; `watchLink.ts` is type-checked only |
-| `watch/wear` | Wear OS app (Compose for Wear OS) and a shared-logic module | `gradle :core:test` (44 tests) and `:app:assembleDebug` / `:app:assembleRelease` pass. **Never run on a watch or an emulator** |
+| `watch/wear` | Wear OS app (Compose for Wear OS) and a shared-logic module | `gradle :core:test` (45 tests) and `:app:assembleDebug` / `:app:assembleRelease` pass. **Never run on a watch or an emulator** |
 
 ## Apple Watch
 
@@ -57,3 +57,12 @@ The link is a direct iPhone-to-watch connection (WatchConnectivity). Nothing goe
 ## Refreshing the data
 
 `npx tsx scripts/watch/build.ts` rewrites `watch/data`. The days run from 2026-12-01 to 2028-01-31; extend `--to` and rebuild with each release. CI fails if the committed packs differ from a fresh build.
+
+## Audio (downloaded on demand, five recordings only)
+
+Both watch apps can download and play the Creedal recordings the phone app already streams: the four Rosary sets (about 14 minutes each) and the Divine Mercy Chaplet (about 7.5 minutes). Nothing else is offered for download.
+
+- Nothing is fetched until the person taps Download. The file comes straight from the publisher's address (`watch/data/audio.json`, written from `src/pray/creedal.ts`), is kept on the watch, and can be deleted from the same screen. Expect roughly 7 MB for the Chaplet and 13 MB for each Rosary set (estimated from the length at 128 kbps; the real sizes were not checked, because the publisher's host is blocked in the build sandbox).
+- Apple Watch: `AudioStore` (URLSession download, AVAudioPlayer, long-form audio session so it routes to Bluetooth headphones) and `AudioView`; the Info.plist gains the `audio` background mode. Wear OS: `Audio.kt` (download, MediaPlayer in a foreground media service, so it plays with the screen off) and `AudioScreen`.
+- **Terms to confirm:** the phone app streams these files and stores only the address. Downloading a copy to the watch is a different use. They are a free public feed, but check the publisher's terms (or ask Creedal) before shipping the download. If they say no, delete `audio.json`'s entries and the Listen rows; nothing else depends on them.
+- Untested: the download and playback on both platforms (never run on a device), and the Apple code was never compiled.

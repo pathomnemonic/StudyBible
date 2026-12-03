@@ -35,6 +35,7 @@ private fun Routes(m: AppModel) {
         composable("week") { WeekScreen(m) }
         composable("pray") { PrayScreen(m, nav) }
         composable("bead/{id}", str) { BeadScreen(m, it.arguments?.getString("id") ?: "") }
+        composable("audio/{id}", str) { AudioScreen(m, it.arguments?.getString("id") ?: "") }
         composable("prayers") { PrayerListScreen(m, nav) }
         composable("prayer/{id}", str) { PrayerScreen(m, it.arguments?.getString("id") ?: "") }
         composable("novenas") { NovenaListScreen(m, nav) }

@@ -21,7 +21,7 @@ struct SettingsView: View {
                 Toggle("Rosary prayer text", isOn: Binding(get: { model.settings.rosaryText }, set: { var s = model.settings; s.rosaryText = $0; model.settings = s }))
             }
             Section("About") {
-                Text("Cathology is free and not for profit. Nothing here is sent anywhere except to your own iPhone. Scripture is the Douay-Rheims; Mass readings are citations only.").font(.caption2)
+                Text("Cathology is free and not for profit. Nothing here is sent anywhere except to your own iPhone. If you choose to download a Rosary recording, it comes from the publisher (Creedal) and nothing about you is sent. Scripture is the Douay-Rheims; Mass readings are citations only.").font(.caption2)
             }
         }
         .navigationTitle("Settings")

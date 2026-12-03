@@ -9,7 +9,11 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 import androidx.compose.runtime.remember
+import kotlinx.coroutines.launch
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.style.TextAlign
@@ -85,6 +89,9 @@ fun PrayScreen(m: AppModel, c: NavController) {
     val rosary = rid?.let { m.data.devotion(it) }
     ListScreen("Pray", m.accent()) {
         if (rosary != null) nav("Rosary", "bead/${rosary.id}", c, m.data.mysteries(wd)?.name + if (m.beads.resumable(rosary.id, m.now()) != null) " · resume" else "")
+        // the recordings: only the Rosary sets and the Divine Mercy Chaplet, downloaded on demand
+        rid?.let { id -> m.data.audio(id)?.let { nav("Listen to the Rosary", "audio/$id", c, "download once") } }
+        m.data.audio("divine-mercy")?.let { nav("Listen to the Chaplet", "audio/divine-mercy", c, "download once") }
         m.data.devotions.filter { !it.id.startsWith("rosary-") }.forEach { d ->
             nav(d.name, "bead/${d.id}", c, if (m.beads.resumable(d.id, m.now()) != null) "resume" else null)
         }
@@ -206,5 +213,39 @@ fun ExamScreen(m: AppModel, id: String) {
             }
         }
         item { Row1("Clear all") { m.exam.clear(); m.commit() } }
+    }
+}
+
+/** Listen to the recording that goes with a devotion: download once, play, pause, skip, delete. */
+@Composable
+fun AudioScreen(m: AppModel, devotionId: String) {
+    val ctx = androidx.compose.ui.platform.LocalContext.current
+    val t = m.data.audio(devotionId)
+    var busy by remember { mutableStateOf(false) }
+    var error by remember { mutableStateOf<String?>(null) }
+    var have by remember { mutableStateOf(t != null && AudioFiles.has(ctx, t)) }
+    var pos by remember { mutableStateOf(0) }
+    val scope = androidx.compose.runtime.rememberCoroutineScope()
+    androidx.compose.runtime.LaunchedEffect(AudioPlayer.isPlaying) { while (AudioPlayer.isPlaying) { pos = AudioPlayer.position; kotlinx.coroutines.delay(1000) } }
+    ListScreen("Listen", m.accent()) {
+        if (t == null) { body("There is no recording for this."); return@ListScreen }
+        body(t.title, size = 15)
+        body(PrayerTimer.clock(t.seconds), size = 11)
+        if (busy) body("Downloading…")
+        else if (!have) {
+            body("About ${t.seconds * 16 / 1000 + 1} MB. The file is kept on the watch until you delete it.", size = 10)
+            item { Row1("Download") {
+                busy = true; error = null
+                scope.launch(kotlinx.coroutines.Dispatchers.IO) { val r = AudioFiles.download(ctx, t); busy = false; error = r; have = r == null }
+            } }
+        } else {
+            val mine = AudioPlayer.playingId == t.devotion
+            if (mine) body("${PrayerTimer.clock(pos)} of ${PrayerTimer.clock(t.seconds)}", size = 12)
+            item { Pair2(if (mine && AudioPlayer.isPlaying) "Pause" else "Play", { if (mine && AudioPlayer.isPlaying) AudioPlayer.pause() else AudioPlayer.play(ctx, t) }, "Stop", { AudioPlayer.stop(ctx) }) }
+            if (mine) item { Pair2("−15 s", { AudioPlayer.skip(-15); pos = AudioPlayer.position }, "+15 s", { AudioPlayer.skip(15); pos = AudioPlayer.position }) }
+            item { Row1("Delete download${AudioFiles.sizeMb(ctx, t)?.let { " ($it)" } ?: ""}") { AudioFiles.delete(ctx, t); have = false } }
+        }
+        error?.let { body(it, size = 10) }
+        body(t.credit, size = 9)
     }
 }

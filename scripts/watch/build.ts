@@ -15,6 +15,7 @@ import { getBook } from '../../src/lib/canon';
 import { parseRefId } from '../../src/lib/refs';
 import { buildDay, verseCard } from '../social/lib';
 import { pagesOf } from './chunk';
+import { CREEDAL } from '../../src/pray/creedal';
 
 const arg = (k: string, d: string) => { const i = process.argv.indexOf(`--${k}`); return i > 0 ? process.argv[i + 1] : d; };
 const FROM = arg('from', '2026-12-01'), TO = arg('to', '2028-01-31'), OUT = arg('out', 'watch/data');
@@ -119,6 +120,11 @@ const biay = readJson<{ days: Record<string, { passages: string[]; title?: strin
 const cite = (id: string) => { const r = parseRefId(id.includes('.') ? id : id); return r ? `${getBook(r.book).name} ${r.c1}${r.c2 !== r.c1 ? '-' + r.c2 : ''}${r.v1 ? ':' + r.v1 + (r.v2 && r.v2 !== r.v1 ? '-' + r.v2 : '') : ''}` : id; };
 const biayDays = Array.from({ length: 365 }, (_, i) => { const d = biay[String(i + 1)]; return { day: i + 1, title: d?.title ?? `Day ${i + 1}`, passages: (d?.passages ?? []).map(cite) }; });
 sizes['plans.json'] = write('plans.json', { biay: biayDays, advent: { name: 'Advent: Isaiah and the infancy narratives', days: ADVENT_REFS.map((r) => ({ passages: [cite(r)] })) } });
+
+// ---- audio: the Creedal recordings of the Rosary and the Divine Mercy Chaplet, downloaded on demand to the watch (never bundled) ----
+// Only these five. The file is fetched from the publisher's own address, as the phone app streams it; this pack holds only the address.
+const audio = Object.entries(CREEDAL).map(([key, e]) => ({ devotion: key === 'mercy' ? 'divine-mercy' : `rosary-${key}`, title: e.short, seconds: e.duration, url: e.audio, credit: 'The Holy Rosary, Creedal (rosary.pinecast.co)' }));
+sizes['audio.json'] = write('audio.json', audio);
 
 // ---- manifest ----
 const manifest = { version: 1, from: FROM, to: TO, days: nDays, trivia: tq.length, whosaid: saidUnique.length, memorize: verses.length, daysWithoutVerifiedSaint: noSaint, sizes, totalBytes: Object.values(sizes).reduce((a, b) => a + b, 0) };

@@ -292,7 +292,7 @@ fun SettingsScreen(m: AppModel, c: NavController) {
         item { SwitchRow("Haptics", m.haptics) { m.updateHaptics(it) } }
         item { SwitchRow("Season colour", m.seasonColor) { m.updateSeasonColor(it) } }
         item { SwitchRow("Rosary prayer text", m.rosaryText) { m.updateRosaryText(it) } }
-        body("Cathology is free and not for profit. Nothing here leaves your watch, except the Catechism paragraphs fetched from the app's site. Scripture is the Douay-Rheims; Mass readings are citations only.", size = 10)
+        body("Cathology is free and not for profit. Nothing here leaves your watch, except the Catechism paragraphs fetched from the app's site and any Rosary recording you choose to download from its publisher (Creedal). Scripture is the Douay-Rheims; Mass readings are citations only.", size = 10)
     }
 }
 

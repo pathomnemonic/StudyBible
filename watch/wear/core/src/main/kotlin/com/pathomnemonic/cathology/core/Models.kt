@@ -61,3 +61,6 @@ import kotlinx.serialization.Serializable
 @Serializable data class PlansPack(val biay: List<BiayDay> = emptyList(), val advent: AdventPlan = AdventPlan())
 
 @Serializable data class Manifest(val version: Int, val from: String, val to: String, val days: Int)
+
+/** A recording the watch can download on demand (only the Rosary sets and the Divine Mercy Chaplet). The pack holds the address; the file is never bundled. */
+@Serializable data class AudioTrack(val devotion: String, val title: String, val seconds: Int, val url: String, val credit: String = "")

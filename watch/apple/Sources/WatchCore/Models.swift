@@ -54,3 +54,13 @@ public struct AdventPlan: Codable, Equatable { public var name: String; public v
 public struct PlansPack: Codable, Equatable { public var biay: [BiayDay]; public var advent: AdventPlan }
 
 public struct Manifest: Codable, Equatable { public var version: Int; public var from: String; public var to: String; public var days: Int }
+
+/// A recording the watch can download on demand (only the Rosary sets and the Divine Mercy Chaplet). The pack holds the address; the file is never bundled.
+public struct AudioTrack: Codable, Equatable, Identifiable {
+    public var devotion: String
+    public var title: String
+    public var seconds: Int
+    public var url: String
+    public var credit: String
+    public var id: String { devotion }
+}

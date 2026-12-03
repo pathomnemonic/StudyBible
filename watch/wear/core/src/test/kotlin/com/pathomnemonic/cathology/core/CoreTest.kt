@@ -249,3 +249,11 @@ class StoreTest {
         val s = JsonFileStore(f, ReviewDeck.serializer()); val d = ReviewDeck(); d.add("a", 1); s.save(d); assertEquals(setOf("a"), s.load(ReviewDeck()).cards.keys)
     }
 }
+
+class AudioPackTest {
+    @Test fun onlyTheRosaryAndMercy() {
+        assertEquals(setOf("rosary-joyful", "rosary-luminous", "rosary-sorrowful", "rosary-glorious", "divine-mercy"), data.audioTracks.map { it.devotion }.toSet())
+        data.audioTracks.forEach { assertNotNull(data.devotion(it.devotion)); assertTrue(it.url.startsWith("https://")) }
+        assertNotNull(data.audio("divine-mercy")); assertNull(data.audio("stations"))
+    }
+}

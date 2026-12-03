@@ -6,7 +6,10 @@
     <uses-permission android:name="android.permission.VIBRATE" />
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
     <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
-    <!-- only for the Catechism by number, fetched from the app's own site -->
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MEDIA_PLAYBACK" />
+    <uses-permission android:name="android.permission.WAKE_LOCK" />
+    <!-- only for the Catechism by number and the Rosary recordings you choose to download by number, fetched from the app's own site -->
     <uses-permission android:name="android.permission.INTERNET" />
 
     <application
@@ -26,6 +29,7 @@
             </intent-filter>
         </activity>
 
+        <service android:name=".AudioService" android:exported="false" android:foregroundServiceType="mediaPlayback" />
         <receiver android:name=".ReminderReceiver" android:exported="false" />
         <receiver android:name=".BootReceiver" android:exported="true">
             <intent-filter>
