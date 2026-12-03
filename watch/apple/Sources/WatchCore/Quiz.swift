@@ -26,6 +26,7 @@ public struct QuizQuestion: Equatable, Identifiable {
     public var options: [String]
     public var answerIndex: Int
     public var why: String?
+    public init(id: String, prompt: String, options: [String], answerIndex: Int, why: String?) { self.id = id; self.prompt = prompt; self.options = options; self.answerIndex = answerIndex; self.why = why }
 }
 
 public enum Quiz {

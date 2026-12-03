@@ -20,5 +20,11 @@ else { const d = readFileSync(icon); const w = d.readUInt32BE(16), h = d.readUIn
 if (!existsSync(fileURLToPath(new URL('../../ios/App/App/App.entitlements', import.meta.url)))) problems.push('ios/App/App/App.entitlements is missing (the Sign in with Apple entitlement)');
 else if (!read('ios/App/App/App.entitlements').includes('com.apple.developer.applesignin')) problems.push('App.entitlements does not carry the Sign in with Apple entitlement (com.apple.developer.applesignin)');
 if (!pbx.includes('CODE_SIGN_ENTITLEMENTS = App/App.entitlements')) problems.push('the Xcode project does not wire App.entitlements (CODE_SIGN_ENTITLEMENTS)');
+// the watch app: it must name this app as its companion, have its icon, its data and the script that adds it to the project
+const watchPlist = read('watch/apple/CathologyWatch/Info.plist');
+if (!new RegExp(`WKCompanionAppBundleIdentifier</key>\\s*<string>${cfg?.replace(/\./g, '\\.')}</string>`).test(watchPlist)) problems.push(`the watch Info.plist does not name ${cfg} as its companion app (WKCompanionAppBundleIdentifier)`);
+if (!existsSync(fileURLToPath(new URL('../../watch/apple/CathologyWatch/Assets.xcassets/AppIcon.appiconset/AppIcon-1024.png', import.meta.url)))) problems.push('the watch app icon is missing');
+if (!existsSync(fileURLToPath(new URL('../../watch/data/manifest.json', import.meta.url)))) problems.push('watch/data is missing: run npx tsx scripts/watch/build.ts');
+if (!/add_watch_target\.rb/.test(yaml)) problems.push('codemagic.yaml does not run scripts/ios/add_watch_target.rb');
 if (problems.length) { console.error('iOS check failed:\n - ' + problems.join('\n - ')); process.exit(1); }
 console.log(`iOS check passed (bundle id ${cfg}).`);

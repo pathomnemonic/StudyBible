@@ -9,6 +9,8 @@ let package = Package(
     products: [.library(name: "WatchCore", targets: ["WatchCore"])],
     targets: [
         .target(name: "WatchCore"),
+        // compiles against the public API only, the way the app and the complications use it
+        .executableTarget(name: "ApiCheck", dependencies: ["WatchCore"]),
         .testTarget(name: "WatchCoreTests", dependencies: ["WatchCore"]),
     ]
 )

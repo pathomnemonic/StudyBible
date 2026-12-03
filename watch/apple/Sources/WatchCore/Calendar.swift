@@ -4,6 +4,7 @@ public struct UpcomingDay: Equatable {
     public var key: String
     public var inDays: Int
     public var day: Day
+    public init(key: String, inDays: Int, day: Day) { self.key = key; self.inDays = inDays; self.day = day }
 }
 
 public enum CalendarGlance {
@@ -43,6 +44,10 @@ public struct ComplicationModel: Equatable {
     public var nextFeastName: String?
     public var nextFeastInDays: Int?
     public var saintName: String?
+
+    public init(dayName: String, short: String, color: LiturgicalColor, nextFeastName: String?, nextFeastInDays: Int?, saintName: String?) {
+        self.dayName = dayName; self.short = short; self.color = color; self.nextFeastName = nextFeastName; self.nextFeastInDays = nextFeastInDays; self.saintName = saintName
+    }
 
     public static func make(on key: String, data: WatchData) -> ComplicationModel {
         let day = data.day(key)

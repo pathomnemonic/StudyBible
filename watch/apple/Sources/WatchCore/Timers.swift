@@ -6,6 +6,8 @@ public struct PrayerTimer: Equatable {
     public var minutes: Int
     public var chimeEveryMinutes: Int?
 
+    public init(title: String, minutes: Int, chimeEveryMinutes: Int? = nil) { self.title = title; self.minutes = minutes; self.chimeEveryMinutes = chimeEveryMinutes }
+
     public static let presets: [PrayerTimer] = [
         PrayerTimer(title: "Silence", minutes: 5, chimeEveryMinutes: nil),
         PrayerTimer(title: "Silence", minutes: 10, chimeEveryMinutes: nil),
