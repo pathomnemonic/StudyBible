@@ -7,12 +7,12 @@ What exists, how to build it, and what has **not** been run on a real watch. See
 | Path | What | Built / tested here |
 |---|---|---|
 | `scripts/watch/build.ts` | Writes the data packs both watch apps read (`watch/data/*.json`, about 860 KB): 427 liturgical days (Dec 2026 to Jan 2028), prayers, devotions, novenas, examination, trivia, Who Said It, memorize verses, plans | Yes, `tests/watchData.test.ts` (also fails CI if the committed packs are stale) |
-| `watch/apple/Sources/WatchCore` | Apple Watch logic as a Swift package (dates, beads, reminders, review, quizzes, plans, journal, sync merge) | 31 tests passed on Linux (Swift 6.0.3) when written |
+| `watch/apple/Sources/WatchCore` | Apple Watch logic as a Swift package (dates, beads, reminders, review, quizzes, plans, journal, sync merge) | 33 tests pass on Linux (Swift 6.0.3) |
 | `watch/apple/CathologyWatch` | SwiftUI watch app (watchOS 10) | Syntax-parsed only. **Never compiled**: needs Xcode |
 | `watch/apple/CathologyWatchWidgets` | WidgetKit complications and Smart Stack (liturgical day, saint of the day) | Syntax-parsed only |
 | `scripts/ios/add_watch_target.rb` | Adds the watch app and widget targets to the Capacitor Xcode project at build time | Run against a copy of the project; targets, dependencies and embed phases came out as intended |
 | `plugins/watch-link` | Capacitor iOS plugin that carries the shared state over WatchConnectivity | Not compiled (needs Xcode and Capacitor) |
-| `src/lib/watchWire.ts`, `src/lib/watchLink.ts` | Web side of the link: maps the app's rows to the shared state and back; loaded only inside the iOS app | `watchWire.ts` has 12 tests; `watchLink.ts` is type-checked only |
+| `src/lib/watchWire.ts`, `src/lib/watchLink.ts` | Web side of the link: maps the app's rows to the shared state and back; loaded only inside the iOS app | `watchWire.ts` has 12 tests and `watchRemote.ts` 6; `watchLink.ts` is type-checked only |
 | `watch/wear` | Wear OS app (Compose for Wear OS) and a shared-logic module | `gradle :core:test` (45 tests) and `:app:assembleDebug` / `:app:assembleRelease` pass. **Never run on a watch or an emulator** |
 
 ## Apple Watch
@@ -50,7 +50,7 @@ Needs JDK 17 or newer and the Android SDK (platform 34, build tools 34). `.githu
 
 ## The phone link (Apple Watch only)
 
-Shared state: reading plan ticks, verse-review cards, intentions, and notes dictated on the watch. The phone is the source of truth, merges by last change, and keeps its private journal to itself (only notes that came from the watch go back). The examination of conscience and the Rosary place stay on the watch. **Reminder times are not synced** in this version; each device keeps its own. The audio remote (Now Playing) is not built: it needs the phone app to publish its playing state, which it does not yet.
+Shared state: reading plan ticks, verse-review cards, intentions, and notes dictated on the watch. The phone is the source of truth, merges by last change, and keeps its private journal to itself (only notes that came from the watch go back). The examination of conscience and the Rosary place stay on the watch. **Reminder times are not synced** in this version; each device keeps its own. 
 
 The link is a direct iPhone-to-watch connection (WatchConnectivity). Nothing goes to a server.
 
@@ -66,3 +66,13 @@ Both watch apps can download and play the Creedal recordings the phone app alrea
 - Apple Watch: `AudioStore` (URLSession download, AVAudioPlayer, long-form audio session so it routes to Bluetooth headphones) and `AudioView`; the Info.plist gains the `audio` background mode. Wear OS: `Audio.kt` (download, MediaPlayer in a foreground media service, so it plays with the screen off) and `AudioScreen`.
 - **Terms to confirm:** the phone app streams these files and stores only the address. Downloading a copy to the watch is a different use. They are a free public feed, but check the publisher's terms (or ask Creedal) before shipping the download. If they say no, delete `audio.json`'s entries and the Listen rows; nothing else depends on them.
 - Untested: the download and playback on both platforms (never run on a device), and the Apple code was never compiled.
+
+## Audio remote (Apple Watch only)
+
+The phone app publishes what is playing (title, show, place, speed) and the watch shows a remote: play or pause, back and forward by the show's own amounts, slower and faster. The sound stays on the phone. `src/components/WatchRemote.tsx` (mounted only in the iOS app, loaded on demand) reads the existing player and sends the state through `plugins/watch-link`; the watch sends one of five commands with `sendMessage`, and the web side ignores anything else (`src/lib/watchRemote.ts`, 6 tests). The command needs the phone to be reachable at that moment; if it is not, the watch says so rather than queueing a stale command. Wear OS has no remote because there is no Android phone app. Untested on devices; the Apple UI and the plugin were never compiled.
+
+## Left out on purpose
+
+- **Reminder times are not synced.** The phone's reminders are a free-form list (label, time, message) kept in its settings, while the watch has seven fixed ones. Mapping them risks the same prayer buzzing twice, since iOS already mirrors phone notifications to the watch. Each device keeps its own.
+- **Streak, Memento and next-reminder complications, and the watch's own data in any complication:** these need an App Group shared by the watch app and its widget (an Apple Developer step). The complications show the liturgical day, next feast and saint of the day, which come from bundled data.
+- **Wear OS Tiles and phone sync:** no Android phone app yet.

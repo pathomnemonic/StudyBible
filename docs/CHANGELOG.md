@@ -32,6 +32,8 @@ What each carries: Today and the week ahead; Rosary and other bead prayers with 
 
 Audio: both watch apps can download and play the Creedal recordings of the four Rosary sets and the Divine Mercy Chaplet (and nothing else), only when the person taps Download. They come straight from the publisher's address; the packs hold only the address. Untested on a device; the publisher's terms for a downloaded copy should be confirmed.
 
+Audio remote (Apple Watch): the phone app tells the watch what is playing and the watch can play or pause, skip back and forward, and change the speed (five commands, anything else is ignored). The sound stays on the phone.
+
 Phone link (Apple Watch): a small iOS plugin (`plugins/watch-link`) and `src/lib/watchLink.ts`, loaded only inside the iOS app, carry plan ticks, review cards, intentions and watch notes both ways. The phone's private journal is never sent. Nothing goes to a server.
 
 Checked here: the data packs (10 tests, and CI now fails if they are stale), the shared logic in Swift (31 tests) and Kotlin (44 tests), the phone mapping (12 tests), the Wear OS debug and release builds, and the Xcode target script on a copy of the project. **Not run anywhere:** the SwiftUI app and widgets (never compiled), the iOS plugin, the Codemagic signing for the two extra bundle IDs, or either app on a real watch. `docs/WATCH_BUILD.md` lists what the first Mac build and the first watch test have to confirm.
