@@ -30,7 +30,7 @@ Built the watch version from `docs/WATCH_SPEC.md`, for Apple Watch and Wear OS, 
 
 What each carries: Today and the week ahead; Rosary and other bead prayers with a haptic per bead, a firmer one per decade, and resume; Angelus bell; Stations; short prayers; novenas; examination of conscience (kept on the watch only); silence, Holy Hour and Lectio timers; Bible in a Year and Advent; verse review; daily trivia, Who Said It, Which Book; Catechism by number (fetched from the app's site, first 300 characters); intentions and notes by voice; reminders; settings. Complications for the liturgical day and the next feast (Apple Watch also has saint of the day).
 
-Audio: both watch apps can download and play the Creedal recordings of the four Rosary sets and the Divine Mercy Chaplet (and nothing else), only when the person taps Download. They come straight from the publisher's address; the packs hold only the address. Untested on a device; the publisher's terms for a downloaded copy should be confirmed.
+Audio: both watch apps can download and play the Creedal recordings of the four Rosary sets and the Divine Mercy Chaplet (and nothing else), only when the person taps Download. They come straight from the publisher's address; the packs hold only the address. Untested on a device. **Permission pending:** Creedal publishes no licence and Pinecast's terms prohibit downloading content that is not yours, so the download must not ship until Creedal gives written permission (see docs/WATCH_BUILD.md).
 
 Audio remote (Apple Watch): the phone app tells the watch what is playing and the watch can play or pause, skip back and forward, and change the speed (five commands, anything else is ignored). The sound stays on the phone.
 
