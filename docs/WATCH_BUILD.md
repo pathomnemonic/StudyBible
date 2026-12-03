@@ -42,7 +42,8 @@ gradle :app:assembleDebug    # app/build/outputs/apk/debug
 Needs JDK 17 or newer and the Android SDK (platform 34, build tools 34). `.github/workflows/wear.yml` runs both on any change under `watch/`.
 
 - The app reads the same packs as the Apple Watch, as assets (`watch/data` is added as an asset folder).
-- A release build is unsigned unless `WEAR_KEYSTORE_PATH`, `WEAR_KEYSTORE_PASSWORD`, `WEAR_KEY_ALIAS` and `WEAR_KEY_PASSWORD` are set. Play needs a Wear OS release track and screenshots; not set up.
+- `.github/workflows/wear-release.yml` (manual) builds the signed Play bundle from four repository secrets: `WEAR_KEYSTORE_BASE64` (the keystore, base64-encoded), `WEAR_KEYSTORE_PASSWORD`, `WEAR_KEY_ALIAS`, `WEAR_KEY_PASSWORD`. The keystore is held by Orion; no secret is in the repo.
+- A local release build is unsigned unless `WEAR_KEYSTORE_PATH`, `WEAR_KEYSTORE_PASSWORD`, `WEAR_KEY_ALIAS` and `WEAR_KEY_PASSWORD` are set. Play needs a Wear OS release track and screenshots; not set up.
 - Package: `com.pathomnemonic.cathology.wear`, minSdk 30 (Wear OS 3), targetSdk 34.
 - Standalone: it needs no phone. Notifications need the permission (Settings has a button). Reminder times are inexact on purpose (no exact-alarm permission).
 - Not done on Wear OS: Tiles, Now Playing remote (there is no Android phone app to control), phone sync (there is no Android wrapper yet). The release build uses R8; the serialization keep rules are untested on a device.
