@@ -24,6 +24,16 @@
 
 
 
+## Watch apps built: Apple Watch and Wear OS
+
+Built the watch version from `docs/WATCH_SPEC.md`, for Apple Watch and Wear OS, with the audio remote only (no audio on the watch itself). Both read one set of data packs written by `scripts/watch/build.ts` from the app's own data (427 days of Today screens, prayers, devotions, novenas, examination, trivia, Who Said It, memorize verses, plans). No prayer text was written for the watch; the saint line is shown only where verified; Mass readings are citations only.
+
+What each carries: Today and the week ahead; Rosary and other bead prayers with a haptic per bead, a firmer one per decade, and resume; Angelus bell; Stations; short prayers; novenas; examination of conscience (kept on the watch only); silence, Holy Hour and Lectio timers; Bible in a Year and Advent; verse review; daily trivia, Who Said It, Which Book; Catechism by number (fetched from the app's site, first 300 characters); intentions and notes by voice; reminders; settings. Complications for the liturgical day and the next feast (Apple Watch also has saint of the day).
+
+Phone link (Apple Watch): a small iOS plugin (`plugins/watch-link`) and `src/lib/watchLink.ts`, loaded only inside the iOS app, carry plan ticks, review cards, intentions and watch notes both ways. The phone's private journal is never sent. Nothing goes to a server.
+
+Checked here: the data packs (10 tests, and CI now fails if they are stale), the shared logic in Swift (31 tests) and Kotlin (44 tests), the phone mapping (12 tests), the Wear OS debug and release builds, and the Xcode target script on a copy of the project. **Not run anywhere:** the SwiftUI app and widgets (never compiled), the iOS plugin, the Codemagic signing for the two extra bundle IDs, or either app on a real watch. `docs/WATCH_BUILD.md` lists what the first Mac build and the first watch test have to confirm.
+
 ## Watch version: draft spec
 
 Added `docs/WATCH_SPEC.md`: what Cathology would carry on a watch (glance and complications, Today, prayer counters and paced prayers, timers, reading and planning pointers, small learning games, audio remote), what is left off and why, the data and sync plan, privacy, phasing and risks. A draft for the owner; nothing is built.

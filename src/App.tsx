@@ -342,6 +342,8 @@ export default function App() {
     scheduleReminder();
     // loaded on demand, like the telemetry loader: the seasonal icon check is not needed for first paint
     import('./lib/seasonalIcon').then((m) => m.initSeasonalIcon(), () => 0);
+    // the Apple Watch link: only inside the iOS app, and loaded on demand so the web build does not carry it
+    if ((window as unknown as { Capacitor?: { getPlatform?: () => string } }).Capacitor?.getPlatform?.() === 'ios') import('./lib/watchLink').then((m) => m.initWatchLink(), () => 0);
     // things deleted more than 30 days ago leave the Recently deleted list for good
     db.trash.where('deletedAt').below(Date.now() - TRASH_DAYS * 86400000).delete().catch(() => {});
   }, []);

@@ -72,3 +72,17 @@ describe('the watch data', () => {
     for (const f of files) expect(readFileSync(`watch/data/${f}`, 'utf8').length - 1).toBe(manifest.sizes[f]);
   });
 });
+
+describe('the committed watch packs are current', () => {
+  it('regenerating them gives the same files (run: npx tsx scripts/watch/build.ts)', async () => {
+    const { mkdtempSync, readdirSync, readFileSync } = await import('node:fs');
+    const { execFileSync } = await import('node:child_process');
+    const { tmpdir } = await import('node:os');
+    const { join } = await import('node:path');
+    const out = mkdtempSync(join(tmpdir(), 'watch-'));
+    execFileSync('npx', ['tsx', 'scripts/watch/build.ts', '--out', out], { stdio: 'ignore' });
+    const names = readdirSync(out).sort();
+    expect(readdirSync('watch/data').sort()).toEqual(names);
+    for (const n of names) expect(readFileSync(join('watch/data', n), 'utf8') === readFileSync(join(out, n), 'utf8'), `${n} is out of date`).toBe(true);
+  }, 60000);
+});

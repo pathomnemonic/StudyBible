@@ -53,6 +53,7 @@
     "@supabase/supabase-js": "^2.119.2",
     "@vagdur/exsurge": "^1.29.4",
     "capacitor-seasonal-icon": "file:plugins/seasonal-icon",
+    "capacitor-watch-link": "file:plugins/watch-link",
     "d3-force": "^3.0.0",
     "dexie": "^4.0.10",
     "dexie-react-hooks": "^1.1.7",

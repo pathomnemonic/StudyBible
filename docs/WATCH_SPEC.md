@@ -1,11 +1,11 @@
 # Cathology on the watch: spec
 
-Goal: put as much of Cathology on the wrist as the format carries well, and stop where it starts to suffer. Draft for owner review; nothing is built.
+Goal: put as much of Cathology on the wrist as the format carries well, and stop where it starts to suffer. Built for Apple Watch and Wear OS; see `docs/WATCH_BUILD.md` for what exists and what is untested.
 
 ## Platforms and build
 
 - **Apple Watch first**, as a native SwiftUI watchOS target inside the iOS Xcode project (`ios/`), built by the same Codemagic `ios-release` workflow. The Capacitor wrapper cannot run on a watch, so none of the web app ships there. A watch app is delivered with the iOS app, so it cannot be approved before it.
-- **Wear OS second**, in Compose, after the Android wrapper exists (not set up yet). The feature list below is platform-neutral; Apple names are used for brevity.
+- **Wear OS too**, in Compose, as a standalone app under `watch/wear` (the owner chose both platforms). The feature list below is platform-neutral; Apple names are used for brevity. Wear OS has no Tiles and no phone sync yet.
 - **Works alone.** The watch app runs without the phone nearby and without a network. The phone adds sync and handoff, never a requirement.
 
 ## The limits that decide what fits
@@ -66,7 +66,7 @@ Date and day name; Douay-Rheims verse (cut at a whole verse, as on the share car
 
 ### 7. Audio
 - **Remote control for what plays on the phone** (Bible in a Year, podcasts, chant, hymns): play, pause, skip, speed.
-- **Standalone playback (optional, later):** a few public-domain chant and hymn tracks and the Rosary guide, downloaded on demand to the watch, for use with Bluetooth earphones.
+- **Standalone playback: not built.** The owner chose remote control only. The remote itself is also not built yet: it needs the phone app to publish what is playing.
 
 ### 8. Settings on the watch
 Reminder times and which ones are on, haptic strength, season colour on or off, Rosary text on or off, Kid mode excluded entirely.

@@ -1,0 +1,24 @@
+{
+  "name": "capacitor-watch-link",
+  "version": "0.1.0",
+  "description": "Capacitor plugin that carries Cathology's shared state to and from the Apple Watch app (WatchConnectivity). iOS only.",
+  "author": "PathoMnemonic",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/pathomnemonic/StudyBible.git"
+  },
+  "files": [
+    "ios/",
+    "Package.swift",
+    "CapacitorWatchLink.podspec"
+  ],
+  "peerDependencies": {
+    "@capacitor/core": ">=7.0.0"
+  },
+  "capacitor": {
+    "ios": {
+      "src": "ios"
+    }
+  }
+}

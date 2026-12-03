@@ -15,6 +15,7 @@ def capacitor_pods
   pod 'CapacitorCommunityAppleSignIn', :path => '../../node_modules/@capacitor-community/apple-sign-in'
   pod 'CapgoNativePurchases', :path => '../../node_modules/@capgo/native-purchases'
   pod 'CapacitorSeasonalIcon', :path => '../../node_modules/capacitor-seasonal-icon'
+  pod 'CapacitorWatchLink', :path => '../../node_modules/capacitor-watch-link'
 end
 
 target 'App' do
