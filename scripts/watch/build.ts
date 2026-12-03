@@ -99,7 +99,9 @@ sizes['trivia.json'] = write('trivia.json', tq);
 const daily = readJson<{ generic: Record<string, any>; seasonal: Record<string, any> }>(`${PUBLIC}daily/index.json`);
 const said: { id: string; text: string; who: string }[] = [];
 for (const [kind, g] of Object.entries(daily)) for (const [k, e] of Object.entries<any>(g)) if (e.saint?.verified === true && e.saint.text.length <= 200) said.push({ id: `${kind[0]}-${k}`, text: e.saint.text, who: String(e.saint.who).replace(/\s*\(.*$/, '').replace(/^St\.\s*/, 'St. ') });
-sizes['whosaid.json'] = write('whosaid.json', said);
+// the same line is kept for more than one date in the daily data: one copy is enough here
+const saidUnique = said.filter((s, i) => said.findIndex((t) => t.text === s.text) === i);
+sizes['whosaid.json'] = write('whosaid.json', saidUnique);
 
 const MEMORIZE = ['JHN.3.16', 'JHN.14.6', 'JHN.1.14', 'JHN.8.12', 'JHN.15.12', 'JHN.11.25', 'MAT.11.28', 'MAT.6.33', 'MAT.7.7', 'MAT.28.20', 'LUK.1.38', 'LUK.6.36', 'LUK.11.9', 'ROM.8.28', 'ROM.12.2', '1CO.13.13', 'GAL.2.20', 'EPH.2.8', 'PHP.4.13', 'COL.3.23', '1TH.5.16', '2TI.3.16', 'HEB.11.1', 'HEB.12.1', 'JAS.1.5', '1PE.5.7', '1JN.4.8', 'REV.3.20', 'PSA.22.1', 'PSA.26.1', 'PSA.118.105', 'PSA.50.12', 'PRO.3.5', 'ISA.40.31', 'ISA.41.10', 'JER.29.11', 'MRK.10.14', 'LUK.2.14', 'JHN.20.29', 'ACT.1.8'];
 const verses: { id: string; book: string; label: string; pages: string[] }[] = [];
@@ -119,7 +121,7 @@ const biayDays = Array.from({ length: 365 }, (_, i) => { const d = biay[String(i
 sizes['plans.json'] = write('plans.json', { biay: biayDays, advent: { name: 'Advent: Isaiah and the infancy narratives', days: ADVENT_REFS.map((r) => ({ passages: [cite(r)] })) } });
 
 // ---- manifest ----
-const manifest = { version: 1, from: FROM, to: TO, days: nDays, trivia: tq.length, whosaid: said.length, memorize: verses.length, daysWithoutVerifiedSaint: noSaint, sizes, totalBytes: Object.values(sizes).reduce((a, b) => a + b, 0) };
+const manifest = { version: 1, from: FROM, to: TO, days: nDays, trivia: tq.length, whosaid: saidUnique.length, memorize: verses.length, daysWithoutVerifiedSaint: noSaint, sizes, totalBytes: Object.values(sizes).reduce((a, b) => a + b, 0) };
 writeFileSync(`${OUT}/manifest.json`, JSON.stringify(manifest, null, 1) + '\n');
-console.log(`${nDays} days, ${tq.length} trivia, ${said.length} verified saint lines, ${verses.length} memorize verses${missing.length ? ` (missing: ${missing.join(' ')})` : ''}; ${(manifest.totalBytes / 1024).toFixed(0)} KB`);
+console.log(`${nDays} days, ${tq.length} trivia, ${saidUnique.length} verified saint lines, ${verses.length} memorize verses${missing.length ? ` (missing: ${missing.join(' ')})` : ''}; ${(manifest.totalBytes / 1024).toFixed(0)} KB`);
 console.log(Object.entries(sizes).map(([k, v]) => `${k} ${(v / 1024).toFixed(0)}KB`).join(', '));

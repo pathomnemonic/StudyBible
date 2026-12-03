@@ -4,7 +4,7 @@
  "to": "2028-01-31",
  "days": 427,
  "trivia": 1005,
- "whosaid": 162,
+ "whosaid": 155,
  "memorize": 40,
  "daysWithoutVerifiedSaint": 226,
  "sizes": {
@@ -16,10 +16,10 @@
   "novenas.json": 22690,
   "examination.json": 19473,
   "trivia.json": 262518,
-  "whosaid.json": 31377,
+  "whosaid.json": 29966,
   "memorize.json": 7331,
   "books.json": 783,
   "plans.json": 41172
  },
- "totalBytes": 879165
+ "totalBytes": 877754
 }
