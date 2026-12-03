@@ -64,3 +64,32 @@ public struct AudioTrack: Codable, Equatable, Identifiable {
     public var credit: String
     public var id: String { devotion }
 }
+
+/// What is playing on the phone, as the phone's app publishes it. The watch counts the seconds on from `at` while it plays.
+public struct NowPlaying: Codable, Equatable {
+    public var v: Int
+    public var title: String
+    public var album: String
+    public var playing: Bool
+    public var position: Int
+    public var duration: Int
+    public var rate: Double
+    public var at: Int
+    public var fwd: Int
+    public var back: Int
+
+    /// The place in seconds at `now` (epoch seconds), counting on at the playing speed, never past the end.
+    public func position(at now: Int) -> Int {
+        guard playing else { return position }
+        let p = position + Int((Double(max(0, now - at)) * rate).rounded())
+        return duration > 0 ? min(duration, p) : p
+    }
+
+    public static func decode(_ text: String) -> NowPlaying? {
+        guard !text.isEmpty, let d = text.data(using: .utf8), let n = try? JSONDecoder().decode(NowPlaying.self, from: d), n.v == 1 else { return nil }
+        return n
+    }
+}
+
+/// The five commands the watch can send to the phone's player.
+public enum RemoteCommand: String, CaseIterable { case toggle, back, forward, faster, slower }

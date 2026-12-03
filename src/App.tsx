@@ -21,6 +21,9 @@ import { db, TRASH_DAYS } from './db/db';
 import { scheduleReminder } from './liturgy/reminders';
 import { seasonName } from './lib/season';
 
+// the Apple Watch audio remote: only inside the iOS app
+const WatchRemote = lazy(() => import('./components/WatchRemote'));
+const isIosApp = (window as unknown as { Capacitor?: { getPlatform?: () => string } }).Capacitor?.getPlatform?.() === 'ios';
 const DivineLiturgyPage = lazy(() => import('./pages/pray/DivineLiturgyPage'));
 const YoungAdultsPage = lazy(() => import('./pages/study/YoungAdultsPage'));
 const CurriculumHome = lazy(() => import('./pages/study/CurriculumHome'));
@@ -361,6 +364,7 @@ export default function App() {
           <PassportWatcher />
           {loc.pathname.startsWith('/play') && <Suspense fallback={null}><ArcadeMode /></Suspense>}
           <MediaHost />
+          {isIosApp && <Suspense fallback={null}><WatchRemote /></Suspense>}
           <Suspense fallback={<div className="skeleton-list" aria-busy="true" role="status" aria-label="Loading"><i /><i /><i /></div>}>
             <ErrorBoundary resetKey={loc.pathname}><Settle><Routes>
               <Route path="/" element={<TodayPage />} />

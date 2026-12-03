@@ -9,7 +9,9 @@ import WatchConnectivity
  *   isPaired()          -> { paired, installed }
  *   send({ wire })      -> hands the latest state to the watch (applicationContext: the newest value wins, delivered when the watch next wakes)
  *   latest()            -> { wire } the last state the watch sent, or null
+ *   publishNowPlaying({ json }) -> what is playing on the phone (JSON text, or null to clear), for the watch's remote
  *   event "watchState"  -> { wire } whenever the watch sends one
+ *   event "watchCommand"-> { cmd } a remote command from the watch (the web side accepts only five)
  *
  * On an iPhone with no watch, or a build with no watch app, every call answers quietly with nothing to do.
  */
@@ -20,8 +22,17 @@ public class WatchLinkPlugin: CAPPlugin, CAPBridgedPlugin, WCSessionDelegate {
     public let pluginMethods: [CAPPluginMethod] = [
         CAPPluginMethod(name: "isPaired", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "send", returnType: CAPPluginReturnPromise),
-        CAPPluginMethod(name: "latest", returnType: CAPPluginReturnPromise)
+        CAPPluginMethod(name: "latest", returnType: CAPPluginReturnPromise),
+        CAPPluginMethod(name: "publishNowPlaying", returnType: CAPPluginReturnPromise)
     ]
+
+    /// An application context replaces the whole dictionary, so both values are kept here and sent together.
+    private var outgoing: [String: Any] = [:]
+
+    private func flush() -> Bool {
+        guard let s = session, s.activationState == .activated, s.isPaired, s.isWatchAppInstalled else { return false }
+        do { try s.updateApplicationContext(outgoing); return true } catch { return false }
+    }
 
     private var session: WCSession? { WCSession.isSupported() ? WCSession.default : nil }
 
@@ -39,16 +50,18 @@ public class WatchLinkPlugin: CAPPlugin, CAPBridgedPlugin, WCSessionDelegate {
     @objc func send(_ call: CAPPluginCall) {
         guard let wire = call.getString("wire") else { call.reject("wire is required"); return }
         guard let s = session, s.activationState == .activated, s.isPaired, s.isWatchAppInstalled else { call.resolve(["sent": false]); return }
-        do {
-            try s.updateApplicationContext(["wire": wire])
-            call.resolve(["sent": true])
-        } catch {
-            call.resolve(["sent": false])
-        }
+        outgoing["wire"] = wire
+        call.resolve(["sent": flush()])
     }
 
     @objc func latest(_ call: CAPPluginCall) {
         if let s = session, let text = s.receivedApplicationContext["wire"] as? String { call.resolve(["wire": text]) } else { call.resolve(["wire": NSNull()]) }
+    }
+
+    @objc func publishNowPlaying(_ call: CAPPluginCall) {
+        if let json = call.getString("json") { outgoing["np"] = json } else { outgoing["np"] = "" }
+        _ = flush()
+        call.resolve()
     }
 
     private func deliver(_ text: String) {
@@ -67,6 +80,10 @@ public class WatchLinkPlugin: CAPPlugin, CAPBridgedPlugin, WCSessionDelegate {
 
     public func session(_ session: WCSession, didReceiveUserInfo userInfo: [String: Any] = [:]) {
         if let text = userInfo["wire"] as? String { deliver(text) }
+    }
+
+    public func session(_ session: WCSession, didReceiveMessage message: [String: Any]) {
+        if let cmd = message["cmd"] as? String { notifyListeners("watchCommand", data: ["cmd": cmd]) }
     }
 
     public func sessionDidBecomeInactive(_ session: WCSession) {}

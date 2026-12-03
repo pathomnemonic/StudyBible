@@ -12,9 +12,12 @@ interface WatchLinkPlugin {
   isPaired(): Promise<{ paired: boolean; installed: boolean }>;
   send(o: { wire: string }): Promise<{ sent: boolean }>;
   latest(): Promise<{ wire: string | null }>;
+  /** What is playing on the phone, as JSON, or null to clear it. Sent to the watch with the shared state. */
+  publishNowPlaying(o: { json: string | null }): Promise<void>;
   addListener(name: 'watchState', fn: (e: { wire: string }) => void): Promise<{ remove(): Promise<void> }>;
+  addListener(name: 'watchCommand', fn: (e: { cmd: string }) => void): Promise<{ remove(): Promise<void> }>;
 }
-const WatchLink = registerPlugin<WatchLinkPlugin>('WatchLink');
+export const WatchLink = registerPlugin<WatchLinkPlugin>('WatchLink');
 
 const verseIds: ReadonlySet<string> = new Set((memorize as { id: string }[]).map((v) => v.id));
 let applying = false;

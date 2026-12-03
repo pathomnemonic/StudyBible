@@ -28,6 +28,9 @@ final class AppModel: ObservableObject {
     @Published var beads: BeadMemory { didSet { beadStore.save(beads) } }
     @Published var exam: ExamState { didSet { examStore.save(exam) } }
     @Published var novena: NovenaProgress { didSet { novenaStore.save(novena) } }
+    /// What is playing on the paired phone, for the audio remote.
+    @Published var nowPlaying: NowPlaying?
+    @Published var remoteFailed = false
     @Published var settings: WatchSettings { didSet { settingsStore.save(settings); Haptics.enabled = settings.haptics } }
     @Published var now = Date()
 
@@ -58,6 +61,7 @@ final class AppModel: ObservableObject {
                 self.rescheduleReminders()
             }
         }
+        link.onNowPlaying = { [weak self] np in Task { @MainActor in self?.nowPlaying = np } }
         link.activate()
         await requestNotificationsIfNeeded()
         rescheduleReminders()
@@ -93,6 +97,11 @@ final class AppModel: ObservableObject {
     func requestReminderPermission() { Task { await requestNotificationsIfNeeded(); rescheduleReminders() } }
 
     /// Repeating daily notifications for the reminders that are on; the Angelus ones carry the bell pattern when the app is open.
+    func remote(_ command: RemoteCommand) {
+        remoteFailed = false
+        link.send(command) { [weak self] in Task { @MainActor in self?.remoteFailed = true } }
+    }
+
     func rescheduleReminders() {
         let c = UNUserNotificationCenter.current()
         c.removeAllPendingNotificationRequests()

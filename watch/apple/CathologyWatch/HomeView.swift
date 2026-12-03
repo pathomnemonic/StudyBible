@@ -9,6 +9,9 @@ struct HomeView: View {
     var body: some View {
         NavigationStack {
             List {
+                if let np = model.nowPlaying {
+                    NavigationLink { RemoteView() } label: { row("Playing", "play.circle", np.title) }
+                }
                 NavigationLink { TodayView() } label: { row("Today", "sun.max", model.today?.name) }
                 NavigationLink { PrayHome() } label: { row("Pray", "hands.sparkles", nil) }
                 NavigationLink { TimeHome() } label: { row("Time with God", "timer", nil) }

@@ -339,4 +339,19 @@ final class CalendarAndHandoffTests: XCTestCase {
         XCTAssertNotNil(data.audio(for: "divine-mercy"))
         XCTAssertNil(data.audio(for: "stations"))
     }
+
+    func testNowPlayingCountsOnAndDecodes() throws {
+        let json = #"{"v":1,"title":"The Joyful Mysteries","album":"The Holy Rosary","playing":true,"position":60,"duration":837,"rate":1.5,"at":1000,"fwd":30,"back":15}"#
+        let n = try XCTUnwrap(NowPlaying.decode(json))
+        XCTAssertEqual(n.position(at: 1000), 60)
+        XCTAssertEqual(n.position(at: 1010), 75)
+        XCTAssertEqual(n.position(at: 999), 60)          // a clock a little behind never goes backwards
+        XCTAssertEqual(n.position(at: 99999), 837)       // and never past the end
+        var paused = n; paused.playing = false
+        XCTAssertEqual(paused.position(at: 1010), 60)
+        XCTAssertNil(NowPlaying.decode(""))              // the phone clears it with an empty string
+        XCTAssertNil(NowPlaying.decode(#"{"v":2}"#))
+        XCTAssertNil(NowPlaying.decode("garbage"))
+        XCTAssertEqual(RemoteCommand.allCases.map { $0.rawValue }, ["toggle", "back", "forward", "faster", "slower"])
+    }
 }
