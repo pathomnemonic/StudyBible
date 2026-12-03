@@ -62,5 +62,6 @@ import kotlinx.serialization.Serializable
 
 @Serializable data class Manifest(val version: Int, val from: String, val to: String, val days: Int)
 
-/** A recording the watch can download on demand (only the Rosary sets and the Divine Mercy Chaplet). The pack holds the address; the file is never bundled. */
-@Serializable data class AudioTrack(val devotion: String, val title: String, val seconds: Int, val url: String, val credit: String = "")
+/** Which podcast episode goes with which devotion. `feed` is the show's public RSS address; `match` is the episode title to look for in it (a lookup key, never shown). The pack holds no audio, no file address and no title. */
+@Serializable data class AudioMatch(val devotion: String, val match: String)
+@Serializable data class AudioPack(val feed: String = "", val episodes: List<AudioMatch> = emptyList())

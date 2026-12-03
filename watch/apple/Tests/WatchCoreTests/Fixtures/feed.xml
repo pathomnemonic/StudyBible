@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<rss xmlns:itunes="http://www.itunes.com/dtds/podcast-1.0.dtd" version="2.0">
+<channel>
+<title>Example Rosary Show</title>
+<itunes:author>Example Author</itunes:author>
+<image><title>cover</title></image>
+<item><title>The Divine Mercy Chaplet</title><itunes:duration>00:07:34</itunes:duration><enclosure url="https://media.example.com/a.mp3?x=1&amp;y=2" length="10926492" type="audio/mpeg" /></item>
+<item><title> The Joyful Mysteries </title><itunes:duration>837</itunes:duration><enclosure url="https://media.example.com/b.mp3" length="20112573" type="audio/mpeg" /></item>
+<item><title>Not https</title><enclosure url="http://media.example.com/c.mp3" length="5" type="audio/mpeg" /></item>
+<item><title><![CDATA[The Glorious Mysteries]]></title><itunes:duration>13:59</itunes:duration><enclosure url="https://media.example.com/d.mp3" type="audio/mpeg" /></item>
+</channel>
+</rss>

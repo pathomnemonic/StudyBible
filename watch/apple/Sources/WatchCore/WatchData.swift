@@ -44,9 +44,9 @@ public final class WatchData {
     public var bookNames: [String] { pack("books.json", as: [String].self, empty: []) }
     public var plans: PlansPack { pack("plans.json", as: PlansPack.self, empty: PlansPack(biay: [], advent: AdventPlan(name: "", days: []))) }
 
-    public var audioTracks: [AudioTrack] { pack("audio.json", as: [AudioTrack].self, empty: []) }
-    /// The recording for a devotion (by devotion id), if it has one.
-    public func audio(for devotion: String) -> AudioTrack? { audioTracks.first { $0.devotion == devotion } }
+    public var audioPack: AudioPack { pack("audio.json", as: AudioPack.self, empty: AudioPack(feed: "", episodes: [])) }
+    /// The episode title that goes with a devotion (by devotion id), if it has a recording.
+    public func audioMatch(for devotion: String) -> String? { audioPack.episodes.first { $0.devotion == devotion }?.match }
 
     public func devotion(_ id: String) -> Devotion? { devotions.first { $0.id == id } }
 

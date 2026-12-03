@@ -16,29 +16,62 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.core.app.NotificationCompat
-import com.pathomnemonic.cathology.core.AudioTrack
+import com.pathomnemonic.cathology.core.FeedEpisode
+import com.pathomnemonic.cathology.core.PodcastFeed
 import java.io.File
 import java.net.HttpURLConnection
 import java.net.URL
 
-/** Downloading and keeping the five recordings (the four Rosary sets and the Divine Mercy Chaplet). Nothing is fetched until the person asks. */
+/**
+ * A podcast client for one show, "The Holy Rosary": it reads the show's public RSS feed, lists the episodes as the feed presents them, and when the person taps Download
+ * this watch fetches the episode file straight from the publisher's own address in the feed, as any podcast app does. No audio is bundled, nothing is hosted by us,
+ * and the downloaded copy stays in the app's private storage for the person's own listening (never uploaded, shared or backed up: allowBackup is off).
+ * Only the Rosary sets and the Divine Mercy Chaplet are offered.
+ */
 object AudioFiles {
-    fun file(ctx: Context, t: AudioTrack) = File(File(ctx.filesDir, "audio").also { it.mkdirs() }, "${t.devotion}.mp3")
-    fun has(ctx: Context, t: AudioTrack) = file(ctx, t).let { it.isFile && it.length() > 0 }
-    fun sizeMb(ctx: Context, t: AudioTrack): String? = file(ctx, t).takeIf { it.isFile }?.let { "%.1f MB".format(it.length() / 1_048_576.0) }
-    fun delete(ctx: Context, t: AudioTrack) { AudioPlayer.stopIf(t.devotion); file(ctx, t).delete() }
+    /** What is kept beside a downloaded file, so its name shows even with no connection. */
+    data class Meta(val show: String, val author: String, val title: String, val bytes: Long?, val seconds: Int?)
 
-    /** Blocking: call off the main thread. Returns null on success, else a message for the person. */
-    fun download(ctx: Context, t: AudioTrack): String? {
-        if (!t.url.startsWith("https://")) return "Could not download."
-        val dest = file(ctx, t); val tmp = File(dest.path + ".part")
+    @Volatile var feed: PodcastFeed? = null
+    private fun dir(ctx: Context) = File(ctx.filesDir, "audio").also { it.mkdirs() }
+    fun file(ctx: Context, devotion: String) = File(dir(ctx), "$devotion.mp3")
+    private fun metaFile(ctx: Context, devotion: String) = File(dir(ctx), "$devotion.meta")
+    fun has(ctx: Context, devotion: String) = file(ctx, devotion).let { it.isFile && it.length() > 0 }
+    fun sizeMb(ctx: Context, devotion: String): String? = file(ctx, devotion).takeIf { it.isFile }?.let { "%.1f MB".format(it.length() / 1_048_576.0) }
+
+    fun meta(ctx: Context, devotion: String): Meta? = runCatching {
+        val l = metaFile(ctx, devotion).readLines()
+        Meta(l[0], l[1], l[2], l[3].toLongOrNull(), l[4].toIntOrNull())
+    }.getOrNull()
+
+    fun delete(ctx: Context, devotion: String) { AudioPlayer.stopIf(devotion); file(ctx, devotion).delete(); metaFile(ctx, devotion).delete() }
+
+    /** Blocking: call off the main thread. Reads the show's feed (once per launch unless it failed). Returns false if it could not. */
+    fun loadFeed(address: String): Boolean {
+        if (feed != null) return true
+        if (!address.startsWith("https://")) return false
         return try {
-            val c = URL(t.url).openConnection() as HttpURLConnection
+            val c = URL(address).openConnection() as HttpURLConnection
+            c.connectTimeout = 15000; c.readTimeout = 30000
+            if (c.responseCode != 200) return false
+            feed = PodcastFeed.parse(c.inputStream.use { it.readBytes() })
+            feed != null
+        } catch (e: Exception) { false }
+    }
+
+    /** Blocking: call off the main thread. Fetches the file from the publisher's own address in the feed. Returns null on success, else a message for the person. */
+    fun download(ctx: Context, devotion: String, ep: FeedEpisode): String? {
+        if (!ep.enclosure.startsWith("https://")) return "Could not download."
+        val dest = file(ctx, devotion); val tmp = File(dest.path + ".part")
+        return try {
+            val c = URL(ep.enclosure).openConnection() as HttpURLConnection
             c.connectTimeout = 15000; c.readTimeout = 30000; c.instanceFollowRedirects = true
             if (c.responseCode != 200) return "Could not download (${c.responseCode})."
             if (c.contentType?.startsWith("audio") != true && c.contentType?.contains("octet") != true) return "Could not download."
             c.inputStream.use { i -> tmp.outputStream().use { o -> i.copyTo(o) } }
             dest.delete(); if (!tmp.renameTo(dest)) return "Could not save the file."
+            val f = feed
+            metaFile(ctx, devotion).writeText(listOf(f?.show.orEmpty(), f?.author.orEmpty(), ep.title, ep.bytes?.toString().orEmpty(), ep.seconds?.toString().orEmpty()).joinToString("\n"))
             null
         } catch (e: Exception) { tmp.delete(); "Could not download. Check the connection and try again." }
     }
@@ -51,9 +84,9 @@ object AudioPlayer {
     internal var player: MediaPlayer? = null
 
     val position: Int get() = (player?.currentPosition ?: 0) / 1000
-    fun play(ctx: Context, t: AudioTrack) {
-        if (playingId == t.devotion && player != null) { player?.start(); isPlaying = true; return }
-        ctx.startForegroundService(Intent(ctx, AudioService::class.java).putExtra("path", AudioFiles.file(ctx, t).path).putExtra("id", t.devotion).putExtra("title", t.title))
+    fun play(ctx: Context, devotion: String, title: String) {
+        if (playingId == devotion && player != null) { player?.start(); isPlaying = true; return }
+        ctx.startForegroundService(Intent(ctx, AudioService::class.java).putExtra("path", AudioFiles.file(ctx, devotion).path).putExtra("id", devotion).putExtra("title", title))
     }
     fun pause() { player?.pause(); isPlaying = false }
     fun skip(seconds: Int) { player?.let { it.seekTo((it.currentPosition + seconds * 1000).coerceIn(0, maxOf(0, it.duration - 500))) } }

@@ -89,9 +89,9 @@ fun PrayScreen(m: AppModel, c: NavController) {
     val rosary = rid?.let { m.data.devotion(it) }
     ListScreen("Pray", m.accent()) {
         if (rosary != null) nav("Rosary", "bead/${rosary.id}", c, m.data.mysteries(wd)?.name + if (m.beads.resumable(rosary.id, m.now()) != null) " · resume" else "")
-        // the recordings: only the Rosary sets and the Divine Mercy Chaplet, downloaded on demand
-        rid?.let { id -> m.data.audio(id)?.let { nav("Listen to the Rosary", "audio/$id", c, "download once") } }
-        m.data.audio("divine-mercy")?.let { nav("Listen to the Chaplet", "audio/divine-mercy", c, "download once") }
+        // the show's recordings: only the Rosary sets and the Divine Mercy Chaplet, read from its public feed and downloaded on demand
+        rid?.let { id -> if (m.data.audioMatch(id) != null) nav("Listen to the Rosary", "audio/$id", c, "download once") }
+        if (m.data.audioMatch("divine-mercy") != null) nav("Listen to the Chaplet", "audio/divine-mercy", c, "download once")
         m.data.devotions.filter { !it.id.startsWith("rosary-") }.forEach { d ->
             nav(d.name, "bead/${d.id}", c, if (m.beads.resumable(d.id, m.now()) != null) "resume" else null)
         }
@@ -216,36 +216,53 @@ fun ExamScreen(m: AppModel, id: String) {
     }
 }
 
-/** Listen to the recording that goes with a devotion: download once, play, pause, skip, delete. */
+/** Listen to the show's recording that goes with a devotion. The show's name and the episode's title are shown as the feed presents them; nothing is fetched until the person taps Download. */
 @Composable
 fun AudioScreen(m: AppModel, devotionId: String) {
     val ctx = androidx.compose.ui.platform.LocalContext.current
-    val t = m.data.audio(devotionId)
+    val match = m.data.audioMatch(devotionId)
+    val scope = androidx.compose.runtime.rememberCoroutineScope()
+    var feed by remember { mutableStateOf(AudioFiles.feed) }
+    var feedFailed by remember { mutableStateOf(false) }
     var busy by remember { mutableStateOf(false) }
     var error by remember { mutableStateOf<String?>(null) }
-    var have by remember { mutableStateOf(t != null && AudioFiles.has(ctx, t)) }
+    var have by remember { mutableStateOf(AudioFiles.has(ctx, devotionId)) }
     var pos by remember { mutableStateOf(0) }
-    val scope = androidx.compose.runtime.rememberCoroutineScope()
+    androidx.compose.runtime.LaunchedEffect(Unit) {
+        if (feed == null) { val ok = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) { AudioFiles.loadFeed(m.data.audioPack.feed) }; feed = AudioFiles.feed; feedFailed = !ok }
+    }
     androidx.compose.runtime.LaunchedEffect(AudioPlayer.isPlaying) { while (AudioPlayer.isPlaying) { pos = AudioPlayer.position; kotlinx.coroutines.delay(1000) } }
+    val ep = match?.let { feed?.episode(it) }
+    val meta = AudioFiles.meta(ctx, devotionId)
+    val title = ep?.title ?: meta?.title ?: match ?: ""
+    val seconds = ep?.seconds ?: meta?.seconds
     ListScreen("Listen", m.accent()) {
-        if (t == null) { body("There is no recording for this."); return@ListScreen }
-        body(t.title, size = 15)
-        body(PrayerTimer.clock(t.seconds), size = 11)
+        if (match == null) { body("There is no recording for this."); return@ListScreen }
+        body(title, size = 15)
+        seconds?.let { body(PrayerTimer.clock(it), size = 11) }
         if (busy) body("Downloading…")
         else if (!have) {
-            body("About ${t.seconds * 16 / 1000 + 1} MB. The file is kept on the watch until you delete it.", size = 10)
-            item { Row1("Download") {
-                busy = true; error = null
-                scope.launch(kotlinx.coroutines.Dispatchers.IO) { val r = AudioFiles.download(ctx, t); busy = false; error = r; have = r == null }
-            } }
+            if (ep != null) {
+                val mb = ep.bytes?.let { "${(it + 524_288) / 1_048_576} MB" } ?: "A large file"
+                body("$mb from the publisher, over Wi-Fi or your phone. It stays on this watch until you delete it, and is not shared or backed up.", size = 10)
+                item { Row1("Download") {
+                    busy = true; error = null
+                    scope.launch(kotlinx.coroutines.Dispatchers.IO) { val r = AudioFiles.download(ctx, devotionId, ep); busy = false; error = r; have = r == null }
+                } }
+            } else if (feedFailed) {
+                body("Could not reach the show's feed. Check the connection.", size = 11)
+                item { Row1("Try again") { feedFailed = false; scope.launch(kotlinx.coroutines.Dispatchers.IO) { val ok = AudioFiles.loadFeed(m.data.audioPack.feed); feed = AudioFiles.feed; feedFailed = !ok } } }
+            } else if (feed != null) body("This episode is not in the show's feed right now.", size = 11)
+            else body("Reading the feed…", size = 11)
         } else {
-            val mine = AudioPlayer.playingId == t.devotion
-            if (mine) body("${PrayerTimer.clock(pos)} of ${PrayerTimer.clock(t.seconds)}", size = 12)
-            item { Pair2(if (mine && AudioPlayer.isPlaying) "Pause" else "Play", { if (mine && AudioPlayer.isPlaying) AudioPlayer.pause() else AudioPlayer.play(ctx, t) }, "Stop", { AudioPlayer.stop(ctx) }) }
+            val mine = AudioPlayer.playingId == devotionId
+            if (mine) body("${PrayerTimer.clock(pos)} of ${PrayerTimer.clock(seconds ?: 0)}", size = 12)
+            item { Pair2(if (mine && AudioPlayer.isPlaying) "Pause" else "Play", { if (mine && AudioPlayer.isPlaying) AudioPlayer.pause() else AudioPlayer.play(ctx, devotionId, title) }, "Stop", { AudioPlayer.stop(ctx) }) }
             if (mine) item { Pair2("−15 s", { AudioPlayer.skip(-15); pos = AudioPlayer.position }, "+15 s", { AudioPlayer.skip(15); pos = AudioPlayer.position }) }
-            item { Row1("Delete download${AudioFiles.sizeMb(ctx, t)?.let { " ($it)" } ?: ""}") { AudioFiles.delete(ctx, t); have = false } }
+            item { Row1("Delete download${AudioFiles.sizeMb(ctx, devotionId)?.let { " ($it)" } ?: ""}") { AudioFiles.delete(ctx, devotionId); have = false } }
         }
         error?.let { body(it, size = 10) }
-        body(t.credit, size = 9)
+        val show = feed?.show ?: meta?.show.orEmpty(); val author = feed?.author ?: meta?.author.orEmpty()
+        if (show.isNotEmpty()) body(listOf(show, author).filter { it.isNotEmpty() }.joinToString(" · "), size = 9)
     }
 }

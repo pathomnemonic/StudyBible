@@ -55,14 +55,13 @@ public struct PlansPack: Codable, Equatable { public var biay: [BiayDay]; public
 
 public struct Manifest: Codable, Equatable { public var version: Int; public var from: String; public var to: String; public var days: Int }
 
-/// A recording the watch can download on demand (only the Rosary sets and the Divine Mercy Chaplet). The pack holds the address; the file is never bundled.
-public struct AudioTrack: Codable, Equatable, Identifiable {
-    public var devotion: String
-    public var title: String
-    public var seconds: Int
-    public var url: String
-    public var credit: String
-    public var id: String { devotion }
+/// Which podcast episode goes with which devotion. `feed` is the show's public RSS address; `match` is the episode title to look for in it (a lookup key, never shown).
+/// The pack holds no audio, no file address and no title: those come from the feed itself.
+public struct AudioMatch: Codable, Equatable { public var devotion: String; public var match: String }
+public struct AudioPack: Codable, Equatable {
+    public var feed: String
+    public var episodes: [AudioMatch]
+    public init(feed: String, episodes: [AudioMatch]) { self.feed = feed; self.episodes = episodes }
 }
 
 /// What is playing on the phone, as the phone's app publishes it. The watch counts the seconds on from `at` while it plays.

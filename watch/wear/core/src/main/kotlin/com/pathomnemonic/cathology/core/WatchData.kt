@@ -35,9 +35,9 @@ class WatchData(private val source: (String) -> String?) {
     val bookNames: List<String> by lazy { read("books.json", ListSerializer(String.serializer())) ?: emptyList() }
     val plans: PlansPack by lazy { read("plans.json", PlansPack.serializer()) ?: PlansPack() }
 
-    val audioTracks: List<AudioTrack> by lazy { read("audio.json", ListSerializer(AudioTrack.serializer())) ?: emptyList() }
-    /** The recording for a devotion (by devotion id), if it has one. */
-    fun audio(forDevotion: String): AudioTrack? = audioTracks.firstOrNull { it.devotion == forDevotion }
+    val audioPack: AudioPack by lazy { read("audio.json", AudioPack.serializer()) ?: AudioPack() }
+    /** The episode title that goes with a devotion (by devotion id), if it has a recording. */
+    fun audioMatch(forDevotion: String): String? = audioPack.episodes.firstOrNull { it.devotion == forDevotion }?.match
 
     fun devotion(id: String): Devotion? = devotions.firstOrNull { it.id == id }
 

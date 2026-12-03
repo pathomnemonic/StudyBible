@@ -66,7 +66,7 @@ Date and day name; Douay-Rheims verse (cut at a whole verse, as on the share car
 
 ### 7. Audio
 - **Remote control for what plays on the phone** (Bible in a Year, podcasts, chant, hymns): play, pause, skip, speed.
-- **Standalone playback (permission pending, see `docs/WATCH_BUILD.md`; do not ship until Creedal agrees in writing): only the Rosary and the Divine Mercy Chaplet** (the Creedal recordings the app already uses), downloaded on demand and kept until deleted. Nothing else is downloadable. The Now Playing remote for the phone's audio is built for Apple Watch (not Wear OS).
+- **Standalone playback: only the Rosary and the Divine Mercy Chaplet**, as a podcast client: the watch reads the show's public feed and downloads the episode from the publisher on the person's tap; nothing is bundled or rehosted (see `docs/WATCH_BUILD.md`). The Now Playing remote for the phone's audio is built for Apple Watch (not Wear OS).
 
 ### 8. Settings on the watch
 Reminder times and which ones are on, haptic strength, season colour on or off, Rosary text on or off, Kid mode excluded entirely.

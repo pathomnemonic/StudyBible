@@ -58,14 +58,23 @@ The link is a direct iPhone-to-watch connection (WatchConnectivity). Nothing goe
 
 `npx tsx scripts/watch/build.ts` rewrites `watch/data`. The days run from 2026-12-01 to 2028-01-31; extend `--to` and rebuild with each release. CI fails if the committed packs differ from a fresh build.
 
-## Audio (downloaded on demand, five recordings only)
+## Audio: the watch is a podcast client (Rosary and Divine Mercy only)
 
-Both watch apps can download and play the Creedal recordings the phone app already streams: the four Rosary sets (about 14 minutes each) and the Divine Mercy Chaplet (about 7.5 minutes). Nothing else is offered for download.
+Both watch apps can download and play the recordings of the four Rosary sets and the Divine Mercy Chaplet from the show "The Holy Rosary" (Creedal, hosted on Pinecast). Nothing else is offered. Mathews's direction (Dec 3, 2026): behave like a podcast app, not a distributor; this design is the resolution of the permission question, and the Creedal permission email is not being pursued.
 
-- Nothing is fetched until the person taps Download. The file comes straight from the publisher's address (`watch/data/audio.json`, written from `src/pray/creedal.ts`), is kept on the watch, and can be deleted from the same screen. Expect roughly 7 MB for the Chaplet and 13 MB for each Rosary set (estimated from the length at 128 kbps; the real sizes were not checked, because the publisher's host is blocked in the build sandbox).
-- Apple Watch: `AudioStore` (URLSession download, AVAudioPlayer, long-form audio session so it routes to Bluetooth headphones) and `AudioView`; the Info.plist gains the `audio` background mode. Wear OS: `Audio.kt` (download, MediaPlayer in a foreground media service, so it plays with the screen off) and `AudioScreen`.
-- **PERMISSION PENDING: do not ship the download feature yet.** Orion checked the terms at Mathews's instruction (Dec 3, 2026). The recordings are the six episodes of "The Holy Rosary" by Creedal (Vernacular Podcast Network), hosted on Pinecast. Creedal publishes no terms, copyright or licence page, and the feed states no licence. Pinecast's terms grant a non-exclusive licence to access content but prohibit downloading or exploiting content that is not yours, and scraping or aggregating without permission; they do not address offline downloads or redistribution by a third-party app. Verdict: not safely permitted on the current record, and silence is not permission. The route is written permission from Creedal (published contact: zac@creedalpodcast.com). Mathews has not yet decided whether to send a request. Until he rules, the download code stays in the tree but must not go into a store build. If permission is refused, remove the entries in `scripts/watch/build.ts` (the `audio.json` block) and the Listen rows (`PrayViews.swift`, `PrayScreens.kt`); nothing else depends on them. Streaming on the phone, which already existed, is unchanged by this.
-- Untested: the download and playback on both platforms (never run on a device), and the Apple code was never compiled.
+How it works, and what the app never does:
+
+1. **Nothing is bundled or rehosted.** No audio is in the app, the widget or the data packs, and nothing is staged on any PathoMnemonic server or in the repo. The pack (`watch/data/audio.json`) holds only the show's public RSS feed address (`https://pinecast.com/feed/rosary`) and which episode title goes with which devotion, as lookup keys. It holds no file address, title, duration or credit text, and a test fails if an audio file address appears in it.
+2. **The watch reads the feed.** When the person opens Listen, the watch fetches the feed (https only), parses it (`PodcastFeed`, in `WatchCore` and in the Kotlin core; external entities are refused) and finds the episode by title.
+3. **Download is the listener's own download.** On Download tap, the watch fetches the file directly from the publisher's enclosure address in the feed at that moment, exactly as Apple Podcasts or Overcast does. The file size shown comes from the feed's `length`.
+4. **The copy stays on that watch.** It is stored in the app's private storage for the person's own listening, is never uploaded, shared or synced onward by the app (the phone link carries no audio), and is excluded from backups (Apple: `isExcludedFromBackup`; Wear OS: `allowBackup` is off). The person can delete it from the same screen.
+5. **Names are the feed's.** The show's name ("The Holy Rosary"), the author and the episode titles are shown as the feed presents them, read from the feed (and kept beside the downloaded file so they show offline).
+
+**What changed from the first build (Dec 3):** the first version baked the enclosure addresses, durations and hand-written titles into the data pack at build time (from `src/pray/creedal.ts`). That is replaced by the feed reading above. The phone app's own streaming (which uses the addresses in `src/pray/creedal.ts`) is not part of the watch work and was not touched.
+
+Checked: the pack and the feed parser have tests in all three places (web, Swift, Kotlin), and the real feed was parsed once and matched all five episodes (show "The Holy Rosary", author "Creedal"; the Chaplet 10.9 MB, each Rosary set about 20 MB). Not checked: download and playback on a device on either platform; the Apple code was never compiled. No audio file was downloaded here (the publisher's file host is blocked in this sandbox). The Listen screen shows a retry if the feed cannot be read.
+
+Apple Watch: `AudioStore` (feed, URLSession download, AVAudioPlayer with a long-form audio session so it routes to Bluetooth headphones) and `AudioView`; the Info.plist has the `audio` background mode. Wear OS: `Audio.kt` (feed, download, MediaPlayer in a foreground media service so it plays with the screen off) and `AudioScreen`.
 
 ## Audio remote (Apple Watch only)
 

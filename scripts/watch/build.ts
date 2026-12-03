@@ -121,9 +121,12 @@ const cite = (id: string) => { const r = parseRefId(id.includes('.') ? id : id);
 const biayDays = Array.from({ length: 365 }, (_, i) => { const d = biay[String(i + 1)]; return { day: i + 1, title: d?.title ?? `Day ${i + 1}`, passages: (d?.passages ?? []).map(cite) }; });
 sizes['plans.json'] = write('plans.json', { biay: biayDays, advent: { name: 'Advent: Isaiah and the infancy narratives', days: ADVENT_REFS.map((r) => ({ passages: [cite(r)] })) } });
 
-// ---- audio: the Creedal recordings of the Rosary and the Divine Mercy Chaplet, downloaded on demand to the watch (never bundled) ----
-// Only these five. The file is fetched from the publisher's own address, as the phone app streams it; this pack holds only the address.
-const audio = Object.entries(CREEDAL).map(([key, e]) => ({ devotion: key === 'mercy' ? 'divine-mercy' : `rosary-${key}`, title: e.short, seconds: e.duration, url: e.audio, credit: 'The Holy Rosary, Creedal (rosary.pinecast.co)' }));
+// ---- audio: the Creedal "The Holy Rosary" podcast, read like a podcast client does ----
+// The pack holds only the show's public RSS feed address and which episode title goes with which devotion (a lookup key, not display text).
+// No audio, no enclosure address, no title or duration is stored: the watch reads the feed when the person opens Listen, shows the show's and the
+// episodes' names as the feed presents them, and on Download fetches the file from the feed's own enclosure address, as any podcast app does.
+const FEED = 'https://pinecast.com/feed/rosary';
+const audio = { feed: FEED, episodes: Object.entries(CREEDAL).map(([key, e]) => ({ devotion: key === 'mercy' ? 'divine-mercy' : `rosary-${key}`, match: e.short })) };
 sizes['audio.json'] = write('audio.json', audio);
 
 // ---- manifest ----

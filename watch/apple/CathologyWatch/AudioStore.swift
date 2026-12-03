@@ -4,12 +4,19 @@ import AVFoundation
 import WatchCore
 #endif
 
-/// Downloads one of the five recordings (the four Rosary sets and the Divine Mercy Chaplet) to the watch, and plays it.
-/// Nothing is downloaded until the person taps Download; the file comes straight from the publisher's address in the data pack and is kept until they delete it.
+/// A podcast client for one show, "The Holy Rosary": it reads the show's public RSS feed, lists the episodes as the feed presents them, and when the person taps Download
+/// this watch fetches the episode file straight from the publisher's own address in the feed, as any podcast app does.
+/// No audio is bundled in the app, and nothing is hosted by us. The downloaded copy stays on this watch for the person's own listening: it is never uploaded, shared or synced
+/// onward, and is kept out of device backups. Only the Rosary sets and the Divine Mercy Chaplet are offered.
 @MainActor
 final class AudioStore: NSObject, ObservableObject {
     enum State: Equatable { case notDownloaded, downloading, ready, failed(String) }
 
+    /// What is kept beside a downloaded file, so its name shows even with no connection.
+    struct Meta: Codable, Equatable { var show: String; var author: String; var title: String; var bytes: Int?; var seconds: Int? }
+
+    @Published private(set) var feed: PodcastFeed?
+    @Published private(set) var feedFailed = false
     @Published private(set) var states: [String: State] = [:]
     @Published private(set) var playingId: String?
     @Published private(set) var isPlaying = false
@@ -26,52 +33,80 @@ final class AudioStore: NSObject, ObservableObject {
         super.init()
     }
 
-    func fileURL(_ t: AudioTrack) -> URL { dir.appendingPathComponent("\(t.devotion).mp3") }
-    func state(_ t: AudioTrack) -> State { states[t.devotion] ?? (FileManager.default.fileExists(atPath: fileURL(t).path) ? .ready : .notDownloaded) }
+    // MARK: the feed
 
-    func download(_ t: AudioTrack) {
-        guard state(t) != .downloading, let url = URL(string: t.url), url.scheme == "https" else { return }
-        states[t.devotion] = .downloading
+    /// Reads the show's feed (once per launch unless it failed). Only https feeds are read.
+    func loadFeed(_ address: String) async {
+        guard feed == nil, let url = URL(string: address), url.scheme == "https" else { return }
+        feedFailed = false
+        do {
+            let (data, response) = try await URLSession.shared.data(from: url)
+            guard (response as? HTTPURLResponse)?.statusCode == 200, let f = PodcastFeed.parse(data) else { throw URLError(.cannotParseResponse) }
+            feed = f
+        } catch { feedFailed = true }
+    }
+
+    /// The feed's episode for a devotion, matched by title.
+    func episode(matching title: String?) -> FeedEpisode? { title.flatMap { feed?.episode(titled: $0) } }
+
+    // MARK: files
+
+    private func fileURL(_ devotion: String) -> URL { dir.appendingPathComponent("\(devotion).mp3") }
+    private func metaURL(_ devotion: String) -> URL { dir.appendingPathComponent("\(devotion).json") }
+    func meta(_ devotion: String) -> Meta? { (try? Data(contentsOf: metaURL(devotion))).flatMap { try? JSONDecoder().decode(Meta.self, from: $0) } }
+    func state(_ devotion: String) -> State { states[devotion] ?? (FileManager.default.fileExists(atPath: fileURL(devotion).path) ? .ready : .notDownloaded) }
+
+    func download(_ devotion: String, episode: FeedEpisode) {
+        guard state(devotion) != .downloading, episode.enclosure.scheme == "https" else { return }
+        let m = Meta(show: feed?.show ?? "", author: feed?.author ?? "", title: episode.title, bytes: episode.bytes, seconds: episode.seconds)
+        states[devotion] = .downloading
         Task {
             do {
-                let (tmp, response) = try await URLSession.shared.download(from: url)
+                let (tmp, response) = try await URLSession.shared.download(from: episode.enclosure)
                 guard (response as? HTTPURLResponse)?.statusCode == 200 else { throw URLError(.badServerResponse) }
-                let dest = fileURL(t)
+                var dest = fileURL(devotion)
                 try? FileManager.default.removeItem(at: dest)
                 try FileManager.default.moveItem(at: tmp, to: dest)
-                states[t.devotion] = .ready
+                // for this person's listening on this watch only: not part of any backup
+                var v = URLResourceValues(); v.isExcludedFromBackup = true
+                try? dest.setResourceValues(v)
+                try? JSONEncoder().encode(m).write(to: metaURL(devotion))
+                states[devotion] = .ready
             } catch {
-                states[t.devotion] = .failed("Could not download. Check the connection and try again.")
+                states[devotion] = .failed("Could not download. Check the connection and try again.")
             }
         }
     }
 
-    func delete(_ t: AudioTrack) {
-        if playingId == t.devotion { stop() }
-        try? FileManager.default.removeItem(at: fileURL(t))
-        states[t.devotion] = .notDownloaded
+    func delete(_ devotion: String) {
+        if playingId == devotion { stop() }
+        try? FileManager.default.removeItem(at: fileURL(devotion))
+        try? FileManager.default.removeItem(at: metaURL(devotion))
+        states[devotion] = .notDownloaded
     }
 
-    func size(_ t: AudioTrack) -> String? {
-        guard let n = (try? FileManager.default.attributesOfItem(atPath: fileURL(t).path))?[.size] as? Int else { return nil }
+    func size(_ devotion: String) -> String? {
+        guard let n = (try? FileManager.default.attributesOfItem(atPath: fileURL(devotion).path))?[.size] as? Int else { return nil }
         return String(format: "%.1f MB", Double(n) / 1_048_576)
     }
 
-    func play(_ t: AudioTrack) async {
-        guard state(t) == .ready else { return }
-        if playingId == t.devotion, let p = player { p.play(); isPlaying = true; startTicker(); return }
+    // MARK: playing
+
+    func play(_ devotion: String) async {
+        guard state(devotion) == .ready else { return }
+        if playingId == devotion, let p = player { p.play(); isPlaying = true; startTicker(); return }
         do {
             // long-form audio: on a watch this routes to Bluetooth headphones and keeps playing with the wrist down
             let s = AVAudioSession.sharedInstance()
             try s.setCategory(.playback, mode: .spokenAudio, policy: .longFormAudio)
             try await s.activate()
-            let p = try AVAudioPlayer(contentsOf: fileURL(t))
+            let p = try AVAudioPlayer(contentsOf: fileURL(devotion))
             p.delegate = self
             p.prepareToPlay()
             p.play()
-            player = p; playingId = t.devotion; isPlaying = true; startTicker()
+            player = p; playingId = devotion; isPlaying = true; startTicker()
         } catch {
-            states[t.devotion] = .failed("Could not play. Connect Bluetooth headphones and try again.")
+            states[devotion] = .failed("Could not play. Connect Bluetooth headphones and try again.")
         }
     }
 

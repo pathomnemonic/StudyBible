@@ -88,10 +88,16 @@ describe('the committed watch packs are current', () => {
 });
 
 describe('audio pack', () => {
-  const audio = JSON.parse(readFileSync('watch/data/audio.json', 'utf8')) as { devotion: string; title: string; seconds: number; url: string }[];
+  const raw = readFileSync('watch/data/audio.json', 'utf8');
+  const audio = JSON.parse(raw) as { feed: string; episodes: { devotion: string; match: string }[] };
   const devotions = JSON.parse(readFileSync('watch/data/devotions.json', 'utf8')).devotions as { id: string }[];
-  it('holds only the rosary sets and the Divine Mercy Chaplet, each matching a devotion', () => {
-    expect(audio.map((a) => a.devotion).sort()).toEqual(['divine-mercy', 'rosary-glorious', 'rosary-joyful', 'rosary-luminous', 'rosary-sorrowful']);
-    for (const a of audio) { expect(devotions.some((d) => d.id === a.devotion)).toBe(true); expect(a.url.startsWith('https://')).toBe(true); expect(a.seconds).toBeGreaterThan(60); }
+  it('names only the Rosary sets and the Divine Mercy Chaplet, each matching a devotion', () => {
+    expect(audio.episodes.map((a) => a.devotion).sort()).toEqual(['divine-mercy', 'rosary-glorious', 'rosary-joyful', 'rosary-luminous', 'rosary-sorrowful']);
+    for (const a of audio.episodes) expect(devotions.some((d) => d.id === a.devotion)).toBe(true);
+  });
+  it('is a podcast client: the feed address only, with no audio file address baked in', () => {
+    expect(audio.feed).toBe('https://pinecast.com/feed/rosary');
+    expect(raw).not.toMatch(/\.mp3|\/listen\/|enclosure|storage\./i);
+    expect(Object.keys(audio).sort()).toEqual(['episodes', 'feed']);
   });
 });

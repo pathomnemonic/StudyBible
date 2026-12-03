@@ -251,9 +251,28 @@ class StoreTest {
 }
 
 class AudioPackTest {
-    @Test fun onlyTheRosaryAndMercy() {
-        assertEquals(setOf("rosary-joyful", "rosary-luminous", "rosary-sorrowful", "rosary-glorious", "divine-mercy"), data.audioTracks.map { it.devotion }.toSet())
-        data.audioTracks.forEach { assertNotNull(data.devotion(it.devotion)); assertTrue(it.url.startsWith("https://")) }
-        assertNotNull(data.audio("divine-mercy")); assertNull(data.audio("stations"))
+    @Test fun aFeedAndFiveTitlesOnly() {
+        val raw = File(dataDir, "audio.json").readText()
+        assertEquals("https://pinecast.com/feed/rosary", data.audioPack.feed)
+        assertEquals(setOf("rosary-joyful", "rosary-luminous", "rosary-sorrowful", "rosary-glorious", "divine-mercy"), data.audioPack.episodes.map { it.devotion }.toSet())
+        data.audioPack.episodes.forEach { assertNotNull(data.devotion(it.devotion)) }
+        assertEquals("The Divine Mercy Chaplet", data.audioMatch("divine-mercy")); assertNull(data.audioMatch("stations"))
+        assertFalse(Regex("\\.mp3|/listen/|enclosure", RegexOption.IGNORE_CASE).containsMatchIn(raw))   // a podcast client: no file address baked in
+    }
+    @Test fun feedIsReadAsPresented() {
+        val feed = assertNotNull(PodcastFeed.parse(this::class.java.getResourceAsStream("/feed.xml")!!.readBytes()))
+        assertEquals("Example Rosary Show", feed.show); assertEquals("Example Author", feed.author)
+        assertEquals(3, feed.episodes.size)   // the http-only item has no usable file address and is dropped
+        val mercy = assertNotNull(feed.episode("the divine mercy chaplet"))
+        assertEquals("The Divine Mercy Chaplet", mercy.title)
+        assertEquals("https://media.example.com/a.mp3?x=1&y=2", mercy.enclosure)
+        assertEquals(10926492L, mercy.bytes); assertEquals(454, mercy.seconds)
+        assertEquals(837, feed.episode("The Joyful Mysteries")?.seconds); assertEquals(839, feed.episode("The Glorious Mysteries")?.seconds)
+        assertNull(feed.episode("The Glorious Mysteries")?.bytes); assertNull(feed.episode("Not https"))
+        assertNull(PodcastFeed.parse("not a feed".toByteArray())); assertNull(PodcastFeed.parse("<rss><channel><title>x</title></channel></rss>".toByteArray()))
+    }
+    @Test fun refusesExternalEntities() {
+        val evil = """<?xml version="1.0"?><!DOCTYPE r [<!ENTITY x SYSTEM "file:///etc/passwd">]><rss><channel><title>&x;</title><item><title>t</title><enclosure url="https://e.com/a.mp3"/></item></channel></rss>"""
+        assertNull(PodcastFeed.parse(evil.toByteArray()))
     }
 }

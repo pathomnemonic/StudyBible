@@ -331,13 +331,32 @@ final class CalendarAndHandoffTests: XCTestCase {
         XCTAssertEqual(PrayerTimer.clock(605), "10:05")
     }
 
-    func testAudioPackIsOnlyRosaryAndMercy() throws {
+    func testAudioPackIsAFeedAndFiveTitlesOnly() throws {
         let data = data()
-        let tracks = data.audioTracks
-        XCTAssertEqual(Set(tracks.map { $0.devotion }), ["rosary-joyful", "rosary-luminous", "rosary-sorrowful", "rosary-glorious", "divine-mercy"])
-        for t in tracks { XCTAssertNotNil(data.devotion(t.devotion)); XCTAssertTrue(t.url.hasPrefix("https://")) }
-        XCTAssertNotNil(data.audio(for: "divine-mercy"))
-        XCTAssertNil(data.audio(for: "stations"))
+        let pack = data.audioPack
+        XCTAssertEqual(pack.feed, "https://pinecast.com/feed/rosary")
+        XCTAssertEqual(Set(pack.episodes.map { $0.devotion }), ["rosary-joyful", "rosary-luminous", "rosary-sorrowful", "rosary-glorious", "divine-mercy"])
+        for e in pack.episodes { XCTAssertNotNil(data.devotion(e.devotion)) }
+        XCTAssertEqual(data.audioMatch(for: "divine-mercy"), "The Divine Mercy Chaplet")
+        XCTAssertNil(data.audioMatch(for: "stations"))
+    }
+
+    func testFeedParsingReadsTitlesAndEnclosuresAsPresented() throws {
+        let url = URL(fileURLWithPath: #filePath).deletingLastPathComponent().appendingPathComponent("Fixtures/feed.xml")
+        let feed = try XCTUnwrap(PodcastFeed.parse(try Data(contentsOf: url)))
+        XCTAssertEqual(feed.show, "Example Rosary Show")
+        XCTAssertEqual(feed.author, "Example Author")
+        XCTAssertEqual(feed.episodes.count, 3)                       // the http-only item has no usable file address and is dropped
+        let mercy = try XCTUnwrap(feed.episode(titled: "the divine mercy chaplet"))
+        XCTAssertEqual(mercy.title, "The Divine Mercy Chaplet")      // the feed's own wording
+        XCTAssertEqual(mercy.enclosure.absoluteString, "https://media.example.com/a.mp3?x=1&y=2")
+        XCTAssertEqual(mercy.bytes, 10926492); XCTAssertEqual(mercy.seconds, 454)
+        XCTAssertEqual(feed.episode(titled: "The Joyful Mysteries")?.seconds, 837)
+        XCTAssertEqual(feed.episode(titled: "The Glorious Mysteries")?.seconds, 839)
+        XCTAssertNil(feed.episode(titled: "The Glorious Mysteries")?.bytes)
+        XCTAssertNil(feed.episode(titled: "Not https"))
+        XCTAssertNil(PodcastFeed.parse(Data("not a feed".utf8)))
+        XCTAssertNil(PodcastFeed.parse(Data("<rss><channel><title>x</title></channel></rss>".utf8)))
     }
 
     func testNowPlayingCountsOnAndDecodes() throws {
