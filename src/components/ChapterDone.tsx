@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { useLiveQuery } from '../lib/live';
 import { db } from '../db/db';
 import { countsAsRead, markChapterFinished, minDwellMs, unmarkChapterToday } from '../lib/finished';
+import { confirmHaptic } from '../lib/haptics';
 
 /**
  * The end of a chapter: it counts as read when this end has come into view after a believable time on the page (only time the page was in
@@ -36,13 +37,13 @@ export default function ChapterDone({ book, anchorChapter, label, words, onFinis
     return () => { window.clearInterval(tick); io.disconnect(); evs.forEach((e) => window.removeEventListener(e, poke)); };
   }, [ref, words]);
 
-  useEffect(() => { if (auto && !done) { void markChapterFinished(book, anchorChapter, label).then(() => onFinished?.()); } }, [auto]);
+  useEffect(() => { if (auto && !done) { void markChapterFinished(book, anchorChapter, label).then(() => { void confirmHaptic(); onFinished?.(); }); } }, [auto]);
 
   return (
     <div ref={end} className="chapter-done row" style={{ justifyContent: 'center', margin: '18px 0 6px', gap: 8 }}>
       {done
         ? <><span className="chip sel" role="status">✓ Read</span><button className="linklike small" onClick={() => void unmarkChapterToday(book, anchorChapter)}>undo</button></>
-        : <button className="btn" onClick={() => void markChapterFinished(book, anchorChapter, label).then(() => onFinished?.())}>Mark this chapter read</button>}
+        : <button className="btn" onClick={() => void markChapterFinished(book, anchorChapter, label).then(() => { void confirmHaptic(); onFinished?.(); })}>Mark this chapter read</button>}
     </div>
   );
 }
