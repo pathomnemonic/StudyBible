@@ -11,7 +11,7 @@ const ids = [...pbx.matchAll(/PRODUCT_BUNDLE_IDENTIFIER = ([^;]+);/g)].map((m) =
 if (!cfg) problems.push('capacitor.config.ts has no appId');
 if (!ids.length || ids.some((i) => i !== cfg)) problems.push(`bundle id mismatch: capacitor.config.ts says ${cfg}, the Xcode project says ${ids.join(', ')}`);
 const yaml = read('codemagic.yaml');
-if (!new RegExp(`bundle_identifier:\\s*${cfg?.replace(/\./g, '\\.')}\\s*$`, 'm').test(yaml)) problems.push(`codemagic.yaml bundle_identifier is not ${cfg}`);
+if (!new RegExp(`BUNDLE_ID:\\s*${cfg?.replace(/\./g, '\\.')}\\s*$`, 'm').test(yaml)) problems.push(`codemagic.yaml BUNDLE_ID is not ${cfg}`);
 const plist = read('ios/App/App/Info.plist');
 if (!/ITSAppUsesNonExemptEncryption<\/key>\s*<false\/>/.test(plist)) problems.push('Info.plist is missing ITSAppUsesNonExemptEncryption=false (the app only uses Apple’s built-in HTTPS)');
 const icon = fileURLToPath(new URL('../../ios/App/App/Assets.xcassets/AppIcon.appiconset/AppIcon-512@2x.png', import.meta.url));
