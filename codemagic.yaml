@@ -11,6 +11,9 @@ workflows:
       # the name you gave the App Store Connect API key in Codemagic (Teams > Integrations > App Store Connect)
       app_store_connect: PathoMnemonic App Store Connect
     environment:
+      groups:
+        # holds CERTIFICATE_PRIVATE_KEY (secure): the key the watch app's and complications' profiles are fetched with
+        - certificates
       ios_signing:
         # Codemagic creates or fetches the distribution certificate and App Store provisioning profile with the API key above
         distribution_type: app_store
