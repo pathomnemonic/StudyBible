@@ -24,6 +24,10 @@
 
 
 
+## Watch version: draft spec
+
+Added `docs/WATCH_SPEC.md`: what Cathology would carry on a watch (glance and complications, Today, prayer counters and paced prayers, timers, reading and planning pointers, small learning games, audio remote), what is left off and why, the data and sync plan, privacy, phasing and risks. A draft for the owner; nothing is built.
+
 ## 43 browser checks now run in CI; five stale checks fixed; two small app fixes
 
 Forty-three e2e checks existed but ran nowhere in CI. I ran them all against a built app (the first run found the start-up crash fixed just before). Those that pass are now in `e2e/run-all.mjs`, CI is split over five runners instead of three, and `tests/e2eList.test.ts` fails if a check file is neither in the list nor excluded with a reason. Left out with reasons: fit and todayfit (assert that Learn, Listen and Today never scroll on small phones, which is no longer true by design), the four that run longer than two and a half minutes (combos, links, monkey, verify), and those that start their own servers. Fixed because the check, not the app, was out of date: tour (the last step is the Done step), yearstats (the first card counts chapters read to the end; the opened count is in its caption), bibletab and welcome (the companion and the highlight ring appear a moment after the text), glossary ("purgatory" finds Purgatory and Purification), ideas1 (the doctrine ladder renders rungs), tabs (the Release control opens from the Filters button), episodes (waits for the catch-up to finish), and ask (a named term's paragraph is shown first by design). pray, rsv2ce and videoshorts no longer write screenshots to /tmp.
