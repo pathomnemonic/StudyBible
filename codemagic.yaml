@@ -14,10 +14,6 @@ workflows:
       groups:
         # holds CERTIFICATE_PRIVATE_KEY (secure): the key the watch app's and complications' profiles are fetched with
         - certificates
-      ios_signing:
-        # Codemagic creates or fetches the distribution certificate and App Store provisioning profile with the API key above
-        distribution_type: app_store
-        bundle_identifier: com.pathomnemonic.cathology
       vars:
         BUNDLE_ID: com.pathomnemonic.cathology
         # the numeric "Apple ID" of the app record in App Store Connect (App Information > General). Used to number builds.
@@ -52,19 +48,19 @@ workflows:
         script: ruby scripts/ios/add_watch_target.rb
       - name: Set up code signing
         script: |
-          keychain initialize
-          keychain add-certificates
-          # The watch app and its complications are their own App IDs with their own App Store profiles. The managed signing above covers only the main app,
-          # so these two are fetched (or created) with the API key from the integration and a private key kept as a secret variable.
+          # All three App IDs (the app, the watch app, the complications) are signed with ONE distribution certificate, so one private key is used for all.
+          # (Build 11 failed when the app kept its separately managed certificate: its profile did not include the key's certificate.)
           # CERTIFICATE_PRIVATE_KEY is the PEM text of an RSA key made once with: ssh-keygen -t rsa -b 2048 -m PEM -f cm_key -N ""
-          # Add it in Codemagic as a SECURE variable (app level or a variable group on this workflow). The first build creates a distribution
-          # certificate for that key; later builds find it again. See docs/WATCH_BUILD.md.
+          # It is a SECURE variable in the Codemagic "certificates" group, which this workflow loads. The first build with a key creates a distribution
+          # certificate for it; later builds find it again. See docs/WATCH_BUILD.md, "Signing the watch targets".
           if [ -z "$CERTIFICATE_PRIVATE_KEY" ]; then
-            echo "CERTIFICATE_PRIVATE_KEY is not set. The watch app cannot be signed without it (see docs/WATCH_BUILD.md, 'Signing the watch targets')." >&2
+            echo "CERTIFICATE_PRIVATE_KEY is not set. The app cannot be signed without it (see docs/WATCH_BUILD.md, 'Signing the watch targets')." >&2
             exit 1
           fi
-          app-store-connect fetch-signing-files "$BUNDLE_ID.watchkitapp" --type IOS_APP_STORE --create --certificate-key=@env:CERTIFICATE_PRIVATE_KEY
-          app-store-connect fetch-signing-files "$BUNDLE_ID.watchkitapp.widgets" --type IOS_APP_STORE --create --certificate-key=@env:CERTIFICATE_PRIVATE_KEY
+          keychain initialize
+          for ID in "$BUNDLE_ID" "$BUNDLE_ID.watchkitapp" "$BUNDLE_ID.watchkitapp.widgets"; do
+            app-store-connect fetch-signing-files "$ID" --type IOS_APP_STORE --create --certificate-key=@env:CERTIFICATE_PRIVATE_KEY
+          done
           keychain add-certificates
           xcode-project use-profiles
       - name: Number the build (latest TestFlight build + 1)
