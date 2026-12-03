@@ -107,12 +107,18 @@ class QuizRun(val questions: List<QuizQuestion>) {
 }
 
 /** Catechism paragraphs are fetched from the app's own site (a hundred paragraphs to a file) and kept; only the opening is shown on the wrist. */
+@Serializable data class CccParagraph(val n: Int, val t: String)
+
 object Catechism {
     const val BASE = "https://pathomnemonic.github.io/StudyBible/"
     const val MAX_PARAGRAPH = 2865
     fun fileName(n: Int) = "p${n / 100}.json"
     fun remoteUrl(n: Int) = "${BASE}data/ccc/${fileName(n)}"
     fun clamp(n: Int) = n.coerceIn(1, MAX_PARAGRAPH)
+
+    /** Finds paragraph `n` in the text of one of the site's hundred-paragraph files. */
+    fun find(n: Int, fileText: String): CccParagraph? =
+        runCatching { kotlinx.serialization.json.Json { ignoreUnknownKeys = true }.decodeFromString(kotlinx.serialization.builtins.ListSerializer(CccParagraph.serializer()), fileText) }.getOrNull()?.firstOrNull { it.n == n }
 
     /** The opening of a paragraph for the wrist, cut at a word, with whether more remains. */
     fun opening(text: String, limit: Int = 300): Pair<String, Boolean> {

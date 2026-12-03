@@ -228,6 +228,13 @@ class TimerAndCatechismTest {
     }
 }
 
+class CccTest {
+    @Test fun findsAParagraph() {
+        val f = """[{"n":1,"t":"first"},{"n":2,"t":"second","x":1}]"""
+        assertEquals("second", Catechism.find(2, f)?.t); assertNull(Catechism.find(3, f)); assertNull(Catechism.find(1, "garbage"))
+    }
+}
+
 class StoreTest {
     @Test fun roundTripAndDamage() {
         val f = Files.createTempFile("store", ".json").toFile()
