@@ -4,6 +4,11 @@ import SwiftUI
 import WatchCore
 #endif
 
+/// The shade the season is drawn in. The widget compiles only WatchCore and this file, so it carries its own copy of the app's mapping (Theme.swift).
+extension LiturgicalColor {
+    var color: Color { Color(red: Double(rgb.r) / 255, green: Double(rgb.g) / 255, blue: Double(rgb.b) / 255) }
+}
+
 /// What a complication knows: the day, read from the data that ships inside the watch app. No network and no shared storage.
 struct DayEntry: TimelineEntry {
     let date: Date
