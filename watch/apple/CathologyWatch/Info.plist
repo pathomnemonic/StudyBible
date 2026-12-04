@@ -30,7 +30,7 @@
 	<true/>
 	<key>WKBackgroundModes</key>
 	<array>
-		<string>mindfulness</string>
+		<string>self-care</string>
 		<string>audio</string>
 	</array>
 	<key>UIDeviceFamily</key>
