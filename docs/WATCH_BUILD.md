@@ -75,7 +75,7 @@ How it works, and what the app never does:
 
 Checked: the pack and the feed parser have tests in all three places (web, Swift, Kotlin), and the real feed was parsed once and matched all five episodes (show "The Holy Rosary", author "Creedal"; the Chaplet 10.9 MB, each Rosary set about 20 MB). Not checked: download and playback on a device on either platform; the Apple code was never compiled. No audio file was downloaded here (the publisher's file host is blocked in this sandbox). The Listen screen shows a retry if the feed cannot be read.
 
-Apple Watch: `AudioStore` (feed, URLSession download, AVAudioPlayer with a long-form audio session so it routes to Bluetooth headphones) and `AudioView`; the Info.plist has the `audio` background mode. Wear OS: `Audio.kt` (feed, download, MediaPlayer in a foreground media service so it plays with the screen off) and `AudioScreen`.
+Apple Watch: `AudioStore` (feed, URLSession download, AVAudioPlayer with a long-form audio session so it routes to Bluetooth headphones) and `AudioView`; the Info.plist does not list the `audio` background mode, because App Store Connect rejected the `WKBackgroundModes` value (error 90362); long-form audio is the route that keeps playing when the wrist drops, so check on a real watch that playback continues, and if not, add the mode back with the value Apple names. Wear OS: `Audio.kt` (feed, download, MediaPlayer in a foreground media service so it plays with the screen off) and `AudioScreen`.
 
 ## Audio remote (Apple Watch only)
 

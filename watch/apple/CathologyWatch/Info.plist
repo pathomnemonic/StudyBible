@@ -31,7 +31,6 @@
 	<key>WKBackgroundModes</key>
 	<array>
 		<string>self-care</string>
-		<string>audio</string>
 	</array>
 	<key>UIDeviceFamily</key>
 	<array>
