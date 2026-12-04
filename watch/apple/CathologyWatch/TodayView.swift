@@ -30,7 +30,7 @@ struct TodayView: View {
 
     private func tint(_ d: Day) -> Color { model.settings.seasonColor ? d.liturgicalColor.color : .secondary }
 
-    private func page<C: View>(@ViewBuilder _ c: () -> C) -> some View { ReadingPage { c() } }
+    private func page<C: View>(@ViewBuilder _ c: @escaping () -> C) -> some View { ReadingPage { c() } }
 
     private func header(_ d: Day) -> some View {
         page {
