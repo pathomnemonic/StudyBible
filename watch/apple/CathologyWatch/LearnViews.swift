@@ -7,7 +7,7 @@ struct LearnHome: View {
     @EnvironmentObject var model: AppModel
     var body: some View {
         List {
-            NavigationLink { ReviewView() } label: { Label("Verse review", systemImage: "rectangle.stack").badge(model.dueCards.count) }
+            NavigationLink { ReviewView() } label: { BadgeRow(title: "Verse review", icon: "rectangle.stack", value: model.dueCards.count > 0 ? String(model.dueCards.count) : nil) }
             NavigationLink { QuizView(title: "Daily trivia") { Quiz.dailyTrivia(on: model.todayKey, data: model.data) } } label: { Text("Daily trivia") }
             NavigationLink { QuizView(title: "Who said it?") { Quiz.whoSaid(seed: "\(model.todayKey)-\(Int(Date().timeIntervalSince1970 / 60))", data: model.data) } } label: { Text("Who said it?") }
             NavigationLink { QuizView(title: "Which book?") { Quiz.whichBook(seed: "\(model.todayKey)-\(Int(Date().timeIntervalSince1970 / 60))", data: model.data) } } label: { Text("Which book?") }

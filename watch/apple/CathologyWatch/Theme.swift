@@ -52,3 +52,19 @@ extension View {
 struct OnPhoneNote: View {
     var body: some View { Text("The rest is on your iPhone: open the Handoff icon.").font(.caption2).foregroundStyle(.secondary) }
 }
+
+/// A list row label with a short value on the right. `.badge` does not exist on watchOS, so this stands in for it.
+struct BadgeRow: View {
+    let title: String
+    let icon: String
+    var value: String? = nil
+    var body: some View {
+        HStack {
+            Label(title, systemImage: icon)
+            if let value, !value.isEmpty {
+                Spacer(minLength: 4)
+                Text(value).font(.footnote).foregroundStyle(.secondary).lineLimit(1)
+            }
+        }
+    }
+}

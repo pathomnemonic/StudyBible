@@ -9,7 +9,7 @@ struct PrayHome: View {
     var body: some View {
         List {
             if let r = model.todaysRosary {
-                NavigationLink { BeadView(devotion: r) } label: { Label("Rosary", systemImage: "circle.grid.3x3").badge(Text(r.name.replacingOccurrences(of: "The Rosary — ", with: "").replacingOccurrences(of: " mysteries", with: ""))) }
+                NavigationLink { BeadView(devotion: r) } label: { BadgeRow(title: "Rosary", icon: "circle.grid.3x3", value: r.name.replacingOccurrences(of: "The Rosary — ", with: "").replacingOccurrences(of: " mysteries", with: "")) }
             }
             ForEach(["divine-mercy", "seven-sorrows", "angelus", "regina-caeli", "stations"], id: \.self) { id in
                 if let d = model.data.devotion(id) { NavigationLink { BeadView(devotion: d) } label: { Text(shortName(d.name)) } }

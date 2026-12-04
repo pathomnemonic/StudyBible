@@ -1,4 +1,5 @@
 import SwiftUI
+import Combine
 import WatchKit
 import UserNotifications
 #if canImport(WatchCore)

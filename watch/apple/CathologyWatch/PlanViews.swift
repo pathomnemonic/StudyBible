@@ -11,7 +11,7 @@ struct PlanHome: View {
             NavigationLink { BiayView() } label: { Text("Bible in a Year") }
             NavigationLink { AdventView() } label: { Text("Advent walk") }
             NavigationLink { WeekView() } label: { Text("The week ahead") }
-            NavigationLink { IntentionsView() } label: { Label("Intentions", systemImage: "heart").badge(model.wire.journal.openIntentions.count) }
+            NavigationLink { IntentionsView() } label: { BadgeRow(title: "Intentions", icon: "heart", value: model.wire.journal.openIntentions.count > 0 ? String(model.wire.journal.openIntentions.count) : nil) }
             NavigationLink { NotesView() } label: { Text("Notes") }
         }
         .navigationTitle("Plan")
