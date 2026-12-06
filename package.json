@@ -51,7 +51,7 @@
     "@fontsource/lilita-one": "^5.3.0",
     "@fontsource/opendyslexic": "^5.3.0",
     "@fontsource/pixelify-sans": "^5.3.0",
-    "@sentry/browser": "^11.17.0",
+    "@sentry/browser": "^11.23.0",
     "@supabase/supabase-js": "^2.119.2",
     "@vagdur/exsurge": "^1.29.4",
     "capacitor-seasonal-icon": "file:plugins/seasonal-icon",
