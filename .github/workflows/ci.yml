@@ -28,7 +28,7 @@ jobs:
           npx tsx scripts/launch/make-verse-links.ts
           npx tsx -e "import { buildManifest } from './scripts/ingest/manifest'; buildManifest()"
       - name: Upload regenerated reference indexes for review
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: exact-reference-indexes
           path: |
