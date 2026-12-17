@@ -1,0 +1,30 @@
+{
+  "_comment": "Canonical App Privacy answers for Cathology, derived from store/ios/listing.md and docs/LAUNCH.md. This file is the single source of truth the preflight checks against.",
+  "NSPrivacyTracking": false,
+  "NSPrivacyTrackingDomains": [],
+  "NSPrivacyCollectedDataTypes": [
+    {
+      "NSPrivacyCollectedDataType": "NSPrivacyCollectedDataTypeEmailAddress",
+      "NSPrivacyCollectedDataTypeLinked": true,
+      "NSPrivacyCollectedDataTypeTracking": false,
+      "NSPrivacyCollectedDataTypePurposes": [
+        "NSPrivacyCollectedDataTypePurposeAppFunctionality"
+      ],
+      "_readableCategory": "Contact Info",
+      "_readableType": "Email Address",
+      "_note": "Only for someone who creates an account."
+    },
+    {
+      "NSPrivacyCollectedDataType": "NSPrivacyCollectedDataTypeOtherUserContent",
+      "NSPrivacyCollectedDataTypeLinked": true,
+      "NSPrivacyCollectedDataTypeTracking": false,
+      "NSPrivacyCollectedDataTypePurposes": [
+        "NSPrivacyCollectedDataTypePurposeAppFunctionality"
+      ],
+      "_readableCategory": "User Content",
+      "_readableType": "Other User Content",
+      "_note": "Notes, highlights, journal, plans and reading progress that the person chooses to sync."
+    }
+  ],
+  "NSPrivacyAccessedAPITypes": []
+}

@@ -36,6 +36,8 @@ workflows:
     scripts:
       - name: Install web dependencies
         script: npm ci
+      - name: Submission preflight (repo-side assertions and console-side checklist)
+        script: npx tsx scripts/ios/preflight.ts
       - name: Check the iOS project matches the app (bundle id, icon, plist)
         script: npx tsx scripts/ios/check.ts
       - name: Build the web app

@@ -1,0 +1,69 @@
+{
+  "app": {
+    "bundleId": "com.pathomnemonic.cathology",
+    "marketingVersion": "1.0",
+    "name": "Cathology",
+    "subtitle": "Bible, Prayers, Saints & Study",
+    "description": "Cathology is a free Catholic companion that works offline, with no account needed.\n\nREAD: the Bible in several translations, with the Church Fathers, the Catechism, cross-references and notes beside every verse.\nPRAY: the daily Mass readings, the Rosary bead by bead, the Liturgy of the Hours, examen, litanies and a prayer list.\nLEARN: a full catechism course for every grade, K to 12, and for adults, with teacher guides and slides. Saints, feasts, councils and doctrine by topic.\nPLAY: daily Catholic word, quote and map games with shareable results.\nYOURS: notes, highlights, journal and memorization stay on your device. No ads, no tracking, no analytics.\n\nWorks offline. Backups are a file you keep. If you want your notes on more than one device, create a free account (email, or Sign in with Apple) and they sync; you can delete the account and its data in the app at any time.\n\nFREE AND NOT FOR PROFIT: everything in Cathology is free, with no paywalls and nothing locked. This is a not-for-profit project. Any tips are put back into keeping the app and site running (hosting and upkeep) and into helping other people find it. None of it is kept as profit."
+  },
+  "tipProducts": [
+    {
+      "productId": "com.pathomnemonic.cathology.tip.small",
+      "displayName": "Small tip",
+      "description": "A thank-you tip. It unlocks nothing.",
+      "priceUSD": 0.99
+    },
+    {
+      "productId": "com.pathomnemonic.cathology.tip.medium",
+      "displayName": "Medium tip",
+      "description": "A thank-you tip. It unlocks nothing.",
+      "priceUSD": 2.99
+    },
+    {
+      "productId": "com.pathomnemonic.cathology.tip.large",
+      "displayName": "Large tip",
+      "description": "A thank-you tip. It unlocks nothing.",
+      "priceUSD": 4.99
+    }
+  ],
+  "privacy": {
+    "tracking": false,
+    "collectedDataTypes": [
+      {
+        "category": "Contact Info",
+        "type": "Email Address",
+        "linked": true,
+        "purpose": "App Functionality",
+        "note": "Only for someone who creates an account."
+      },
+      {
+        "category": "User Content",
+        "type": "Other User Content",
+        "linked": true,
+        "purpose": "App Functionality",
+        "note": "Notes, highlights, journal, plans and reading progress that the person chooses to sync."
+      }
+    ],
+    "nothingCollectedWithoutAccount": true
+  },
+  "territories": {
+    "euExcluded": true,
+    "euMemberStates": [
+      "AT", "BE", "BG", "HR", "CY", "CZ", "DK", "EE", "FI", "FR",
+      "DE", "GR", "HU", "IE", "IT", "LV", "LT", "LU", "MT", "NL",
+      "PL", "PT", "RO", "SK", "SI", "ES", "SE"
+    ],
+    "reason": "No DSA trader declaration. Decision recorded Nov 28, 2026."
+  },
+  "consoleSideChecks": {
+    "note": "These values cannot be asserted from the repo. A human or a credentialed App Store Connect API read must confirm each one.",
+    "buildAttached": {
+      "expectedBuildNumber": 6,
+      "line": "submission"
+    },
+    "tipProductsInConnect": "The three products above must exist, carry the expected prices and three DISTINCT display names, be attached to the app version, and stand in Ready to Submit state.",
+    "privacyAnswersInConnect": "The App Privacy answers entered in the console must match privacy-manifest.json.",
+    "availabilityInConnect": "Availability must exclude all 27 EU member states listed above.",
+    "listingCopyInConnect": "The description and subtitle entered in the console must match this file character for character."
+  }
+}

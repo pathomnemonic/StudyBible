@@ -19,6 +19,7 @@
     "docs:status": "tsx scripts/docs-status.ts",
     "server": "tsx server/index.ts",
     "server:dev": "tsx watch server/index.ts",
+    "preflight:ios": "tsx scripts/ios/preflight.ts",
     "start": "npm run build && tsx server/index.ts",
     "admin": "tsx server/admin.ts",
     "e2e:accounts": "node e2e/accounts.mjs",
