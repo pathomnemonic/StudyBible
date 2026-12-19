@@ -8,7 +8,7 @@ import { creditListening } from '../lib/listening';
 import { db } from '../db/db';
 import { loadBiay } from './biay';
 import { lookupEpisode, registerEpisodes } from './podcasts';
-import type { BiayEpisode } from './content';
+import type { BiayEpisode, PlayableTrack } from './content';
 import { playbackProgressPatch } from './playerProgress';
 
 interface PlayerState {
@@ -17,7 +17,7 @@ interface PlayerState {
   position: number;
   duration: number;
   rate: number;
-  play: (e: BiayEpisode, startAt?: number) => Promise<void>;
+  play: (e: PlayableTrack, startAt?: number) => Promise<void>;
   toggle: () => void;
   seek: (t: number) => void;
   skip: (d: number) => void;
@@ -89,7 +89,7 @@ export const showPrefs = (key: string) => ({
 });
 
 /** Keep a copy of an episode's details so it can be resumed, queued or advanced to even when its show is not loaded. */
-export const rememberEpisode = (e: BiayEpisode) => db.cache.put({ key: `ep:${e.id}`, value: e as unknown as string, ts: Date.now() }).catch(() => undefined);
+export const rememberEpisode = (e: PlayableTrack) => db.cache.put({ key: `ep:${e.id}`, value: e as unknown as string, ts: Date.now() }).catch(() => undefined);
 export async function resolveEpisode(id: string): Promise<BiayEpisode | undefined> {
   const hit = lookupEpisode(id);
   if (hit) return hit;
@@ -256,7 +256,7 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  const play = useCallback(async (e: BiayEpisode, startAt?: number) => {
+  const play = useCallback(async (e: PlayableTrack, startAt?: number) => {
     const request = ++playGeneration.current;
     closeHost();
     const a = audio.current!;
@@ -310,7 +310,7 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
       a.addEventListener('loadedmetadata', () => {
         if (request === playGeneration.current && (a as any)._ep?.id === e.id) a.currentTime = at;
       }, { once: true });
-      setCurrent(e);
+      setCurrent(e as BiayEpisode);
       setPosition(at);
       setDuration(0);
       db.cache.put({ key: 'player:last', value: e.id as unknown as string, ts: Date.now() }).catch(() => undefined);

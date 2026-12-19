@@ -56,7 +56,7 @@ export default function HomeExtras({ date, season, ref, label, onRandom }: { dat
     const track = await ambienceTrack(kind);
     if (!track) return;
     const seasonLabel = season === 'ordinary' ? 'the day' : season;
-    player.play({ id: `ambience-${kind}`, title: `Chant and hymns for ${seasonLabel}`, audio: track.url, link: '/today' } as any);
+    player.play({ id: `ambience-${kind}`, title: `Chant and hymns for ${seasonLabel}`, audio: track.url, link: '/today' });
   };
   return (
     <div className="home-extras">

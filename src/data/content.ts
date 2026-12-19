@@ -42,7 +42,19 @@ export const getWork = (id: string) => getJson<{ id: string; sections: { id: str
 export const getFulltextIndex = () => getJson<{ sections: [string, number][]; postings: Record<string, number[]> }>('library/fulltext-index.json', true);
 
 export interface EpisodeChapter { t: number; title: string }
-export interface BiayEpisode {
+/** The fields the player actually reads. Any object with these can be played through the podcast player; BiayEpisode extends it with feed-specific metadata. */
+export interface PlayableTrack {
+  id: string;
+  title: string;
+  audio: string;
+  /** where the player's title links to (default: the episode page) */
+  link?: string;
+  /** shown on the lock screen */
+  artist?: string;
+  album?: string;
+}
+
+export interface BiayEpisode extends PlayableTrack {
   /** chapter marks: from the show notes' timestamps, or fetched from the feed's chapters file */
   chapters?: EpisodeChapter[];
   chaptersUrl?: string;
