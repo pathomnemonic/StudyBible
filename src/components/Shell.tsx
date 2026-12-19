@@ -23,6 +23,7 @@ import type { Key } from '../i18n/en';
 import BibleToolMenu from './BibleToolMenu';
 import { BRAND } from '../lib/brand';
 import BackupBanner from './BackupBanner';
+import AmbiencePill from './AmbiencePill';
 import { snapshotIfDue } from '../lib/safety';
 import { isBibleToolPath } from '../lib/bibleTools';
 import { DAILY_PRAY, inBible, inLearn, inPray, inRead, inYou, under } from '../lib/tabs';
@@ -206,6 +207,7 @@ export default function Shell({ children }: { children: ReactNode }) {
       </nav>
       )}
       <main id="main" className="main">
+        <AmbiencePill />
         {!home && <BackupBanner />}
         {inDaily(loc.pathname) && !fullscreenReader && (
           <nav className="subnav" aria-label="Daily practice">

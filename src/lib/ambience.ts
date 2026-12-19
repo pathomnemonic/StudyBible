@@ -266,3 +266,17 @@ export function softBell() {
     o.stop(t + 4.6);
   }
 }
+
+/** Build a playlist entry for the given category so HomeExtras can route chant/hymn through the podcast player. */
+export async function ambienceTrack(kind: SoundKind): Promise<{ id: string; file: string; title: string; url: string } | null> {
+  const tracks = await loadTracks();
+  const single = kind in SINGLE ? tracks.find((t) => t.id === SINGLE[kind]) : undefined;
+  const category = kind in SINGLE && !single ? 'nature' : kind;
+  const list = single ? [single] : tracks.filter((t) => t.category === category);
+  if (!list.length) return null;
+  const season = (() => { try { return liturgicalDay(new Date()).season; } catch { return ''; } })();
+  const feastFirst = (l: Track[]) => [...l.filter((t) => t.feast === season), ...l.filter((t) => t.feast !== season)];
+  const ordered = single ? list : kind === 'chant' || kind === 'hymn' ? feastFirst(shuffle(list)) : shuffle(list);
+  const pick = ordered[0];
+  return { id: pick.id, file: pick.file, title: pick.title, url: `${BASE}audio/${pick.file}` };
+}

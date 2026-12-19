@@ -6,7 +6,8 @@ import { useSettings } from '../lib/store';
 import { getJson } from '../data/loader';
 import { butlerFor } from '../study/butler';
 import { litDay } from '../liturgy/litcal';
-import { setAmbience, stopAmbience } from '../lib/ambience';
+import { ambienceTrack } from '../lib/ambience';
+import { usePlayer } from '../data/PlayerContext';
 import { newCard } from '../lib/srs';
 import { refId, type Ref } from '../lib/refs';
 import type { Season } from '../liturgy/compute';
@@ -29,8 +30,8 @@ export default function HomeExtras({ date, season, ref, label, onRandom }: { dat
   const fav = useLiveQuery(() => db.cache.get(`daily-fav:${date}`), [date]);
   const memoed = useLiveQuery(() => (ref ? db.memory.where('ref').equals(refId(ref)).count() : 0), [ref && refId(ref)]) ?? 0;
   const [saint, setSaint] = useState<{ name: string; authorId?: string; life?: string } | null>(null);
-  const [playing, setPlaying] = useState(false);
-  useEffect(() => () => { if (playing) stopAmbience(); }, [playing]);
+  const player = usePlayer();
+  const isAmbience = !!player.current?.id?.startsWith('ambience-');
   useEffect(() => {
     let live = true;
     setSaint(null);
@@ -49,10 +50,13 @@ export default function HomeExtras({ date, season, ref, label, onRandom }: { dat
   const season2 = PATH_FOR[season];
   const toggleFav = () => (fav ? db.cache.delete(`daily-fav:${date}`) : db.cache.put({ key: `daily-fav:${date}`, value: label, ts: Date.now() }));
   const remember = async () => { if (ref && !memoed) await db.memory.add({ ref: refId(ref), ...newCard(), createdAt: Date.now() } as any); };
-  const listen = () => {
-    if (playing) { stopAmbience(); setPlaying(false); return; }
-    setAmbience(season === 'ordinary' ? 'chant' : season === 'christmas' || season === 'advent' ? 'hymn' : 'chant', s.ambience.volume || 0.25);
-    setPlaying(true);
+  const listen = async () => {
+    if (isAmbience) { player.stop(); return; }
+    const kind = season === 'ordinary' ? 'chant' : season === 'christmas' || season === 'advent' ? 'hymn' : 'chant';
+    const track = await ambienceTrack(kind);
+    if (!track) return;
+    const seasonLabel = season === 'ordinary' ? 'the day' : season;
+    player.play({ id: `ambience-${kind}`, title: `Chant and hymns for ${seasonLabel}`, audio: track.url, link: '/today' } as any);
   };
   return (
     <div className="home-extras">
@@ -62,7 +66,7 @@ export default function HomeExtras({ date, season, ref, label, onRandom }: { dat
         {onRandom && <button onClick={onRandom} className="cta-chip">🎲 Random verse</button>}
       </div>
       {season2 && <Link to={`/study/path/${season2[0]}`}>{season2[1]} (study path)</Link>}
-      {season !== 'ordinary' && <button onClick={listen} aria-pressed={playing}>{playing ? '■ Stop' : '♪ Listen: chant and hymns for the season'}</button>}
+      {season !== 'ordinary' && <button onClick={listen} aria-pressed={isAmbience}>{isAmbience ? '■ Stop' : '♪ Listen: chant and hymns for the season'}</button>}
       {saint && <Link to={`/feast/${date}`}>{saint.name}{saint.authorId ? ': read their words' : saint.life ? ': read the life' : ': saints of the day'}</Link>}
       {ref && <Link to={`/share?ref=${encodeURIComponent(label)}`}>Make a picture of this verse</Link>}
       {ref && <button onClick={remember} disabled={memoed > 0}>{memoed > 0 ? '✓ In memorize' : 'Memorize this verse'}</button>}

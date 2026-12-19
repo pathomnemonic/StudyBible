@@ -3697,6 +3697,8 @@ html[data-atm] .reader::before { opacity: 0.13; }
 .home-extras a, .home-extras button { color: var(--muted); background: none; border: 0; padding: 2px 0; cursor: pointer; text-decoration: none; font: inherit; flex-shrink: 0; }
 .home-extras button:disabled { opacity: .7; cursor: default; }
 @media (max-height: 700px) { .home-extras { gap: 2px 12px; margin-bottom: 4px; font-size: .76rem; } }
+.ambience-pill { position: fixed; top: 8px; right: 8px; z-index: 40; display: inline-flex; align-items: center; gap: 4px; padding: 5px 12px; border-radius: 999px; border: 1px solid var(--border); background: var(--glass-strong); backdrop-filter: blur(8px); color: var(--text); font-size: .78rem; font-weight: 500; cursor: pointer; box-shadow: var(--shadow-sm); }
+@media (hover: hover) { .ambience-pill:hover { background: var(--surface-2, var(--surface)); } }
 
 /* gallery */
 .gallery-grid { list-style: none; padding: 0; margin: 12px 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 10px; }
@@ -4876,7 +4878,7 @@ a.cite:hover { color: var(--accent); }
 .bt-list button:hover { border-color: var(--accent); }
 .live-opt:hover:not(.static):not(:disabled) { border-color: var(--oc); }
 .fold-list a:hover { background: color-mix(in srgb, var(--accent) 8%, transparent); border-color: var(--hairline, #8884); }
-.home-extras a.cta-main:hover, .home-extras button.cta-main:hover { background: color-mix(in srgb, var(--accent) 28%, var(--surface)); text-decoration: none; color: var(--text); }
+.home-extras a.cta-chip:hover, .home-extras button.cta-chip:hover { background: color-mix(in srgb, var(--accent) 28%, var(--surface)); text-decoration: none; color: var(--text); }
 a.shelf-card:hover, a.card:hover, button.shelf-card:hover { transform: translateY(-2px); border-color: color-mix(in srgb, var(--accent) 55%, transparent); box-shadow: 0 2px 4px rgba(0,0,0,.08), 0 14px 30px -12px rgba(0,0,0,.35); }
 .btn:hover { transform: translateY(-1px); }
 .slides .btn:hover:not(:disabled) { background: rgba(255,255,255,.2); } .hub-tile:hover { border-color: var(--accent); background: var(--surface-2); transform: translateY(-1px); } .hub-hero .chip:hover { background: rgba(255,255,255,.3); } .tool-menu-list a:hover { background: var(--accent-soft); }
