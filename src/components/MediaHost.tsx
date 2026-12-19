@@ -67,9 +67,31 @@ export default function MediaHost() {
     const r = el.getBoundingClientRect();
     drag.current = { dx: e.clientX - r.left, dy: e.clientY - r.top };
     e.currentTarget.setPointerCapture(e.pointerId);
+    gripMoved.current = false;
+    gripTaps.current++;
+    window.clearTimeout(gripTapTimer.current);
+    gripTapTimer.current = window.setTimeout(() => { gripTaps.current = 0; }, 1500);
   };
-  const onGripMove = (e: React.PointerEvent<HTMLButtonElement>) => { if (drag.current) move(e.clientX - drag.current.dx, e.clientY - drag.current.dy); };
-  const onGripUp = () => { if (drag.current) { drag.current = null; setPos((p) => { savePosition(p); return p; }); } };
+  const onGripMove = (e: React.PointerEvent<HTMLButtonElement>) => {
+    if (!drag.current) return;
+    const dx = e.clientX - drag.current.dx, dy = e.clientY - drag.current.dy;
+    const el = box.current;
+    if (el) { const r = el.getBoundingClientRect(); if (Math.abs(dx - r.left) > 5 || Math.abs(dy - r.top) > 5) gripMoved.current = true; }
+    move(dx, dy);
+  };
+  const onGripUp = () => {
+    if (drag.current) {
+      const wasMoved = gripMoved.current;
+      drag.current = null;
+      setPos((p) => { savePosition(p); return p; });
+      if (!wasMoved && gripTaps.current >= 2) {
+        window.clearTimeout(hintTimer.current);
+        setHint('Drag to move, or use arrow keys. Double-tap to reset.');
+        hintTimer.current = window.setTimeout(() => setHint(null), 3000);
+        gripTaps.current = 0;
+      }
+    }
+  };
   const resizeTo = (w: number) => {
     const el = box.current; if (!el) return;
     const r = el.getBoundingClientRect();
@@ -83,9 +105,29 @@ export default function MediaHost() {
     const el = box.current; if (!el) return;
     sizing.current = { x: e.clientX, w: el.getBoundingClientRect().width };
     e.currentTarget.setPointerCapture(e.pointerId); e.preventDefault();
+    sizeMoved.current = false;
+    sizeTaps.current++;
+    window.clearTimeout(sizeTapTimer.current);
+    sizeTapTimer.current = window.setTimeout(() => { sizeTaps.current = 0; }, 1500);
   };
-  const onSizeMove = (e: React.PointerEvent<HTMLButtonElement>) => { if (sizing.current) resizeTo(sizing.current.w + e.clientX - sizing.current.x); };
-  const onSizeUp = () => { if (sizing.current) { sizing.current = null; saveW(width); savePosition(pos); } };
+  const onSizeMove = (e: React.PointerEvent<HTMLButtonElement>) => {
+    if (!sizing.current) return;
+    if (Math.abs(e.clientX - sizing.current.x) > 5) sizeMoved.current = true;
+    resizeTo(sizing.current.w + e.clientX - sizing.current.x);
+  };
+  const onSizeUp = () => {
+    if (sizing.current) {
+      const wasMoved = sizeMoved.current;
+      sizing.current = null;
+      saveW(width); savePosition(pos);
+      if (!wasMoved && sizeTaps.current >= 2) {
+        window.clearTimeout(hintTimer.current);
+        setHint('Drag the ⤡ button to resize, or use arrow keys.');
+        hintTimer.current = window.setTimeout(() => setHint(null), 3000);
+        sizeTaps.current = 0;
+      }
+    }
+  };
   const onSizeKey = (e: React.KeyboardEvent<HTMLButtonElement>) => {
     const el = box.current; if (!el) return;
     const w = el.getBoundingClientRect().width; const step = e.shiftKey ? 80 : 24;
@@ -134,6 +176,17 @@ export default function MediaHost() {
 
   const title = item?.title ?? '';
   const titleRef = useRef(title); titleRef.current = title;
+  const titleEl = useRef<HTMLAnchorElement>(null);
+  const [scrolling, setScrolling] = useState(false);
+  // Item 8a: flash brief instructions when controls are tapped without dragging
+  const [hint, setHint] = useState<string | null>(null);
+  const hintTimer = useRef(0);
+  const gripTaps = useRef(0);
+  const gripTapTimer = useRef(0);
+  const gripMoved = useRef(false);
+  const sizeTaps = useRef(0);
+  const sizeTapTimer = useRef(0);
+  const sizeMoved = useRef(false);
   // true when YouTube's player script could not be loaded: the video still plays, but where the person stopped cannot be remembered, and they are told
   const [noResume, setNoResume] = useState(false);
   // One YouTube player per iframe. The iframe is remounted whenever the media's key changes (the same video opened from another page has another
@@ -156,6 +209,17 @@ export default function MediaHost() {
     return () => { live = false; window.clearInterval(timer); save(); try { player?.destroy(); } catch { /* the iframe is already gone */ } player = null; };
   }, [id, key]); // eslint-disable-line react-hooks/exhaustive-deps
 
+  // Item 8: detect title overflow and toggle the scrolling marquee
+  useEffect(() => {
+    const el = titleEl.current;
+    if (!el) { setScrolling(false); return; }
+    const check = () => setScrolling(el.scrollWidth > el.clientWidth);
+    check();
+    const ro = new ResizeObserver(check);
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, [title, isDocked]);
+
   if (!item || !embed) return null;
   const docked = !anchor;
   const offlineFrame = !online && (embed.kind === 'iframe' || bad);
@@ -167,11 +231,12 @@ export default function MediaHost() {
       {docked && (
         <div className="mh-bar">
           <button type="button" className="mh-grip" aria-label="Move the player: drag it, or use the arrow keys. Home puts it back." title="Drag to move" onPointerDown={onGripDown} onPointerMove={onGripMove} onPointerUp={onGripUp} onPointerCancel={onGripUp} onKeyDown={onGripKey} onDoubleClick={() => { setPos(null); savePosition(null); }}>⠿</button>
-          <Link to={item.route} className="mh-title" title="Back to where this is on the page">{title}</Link>
+          <Link to={item.route} className={`mh-title${scrolling ? ' scrolling' : ''}`} title="Back to where this is on the page" ref={titleEl}><span>{title}</span></Link>
           {embed.kind !== 'audio' && <button type="button" className="mh-size" aria-label="Resize the player: drag, or use the arrow keys (plus and minus also work). Home puts it back." title="Drag to resize" onPointerDown={onSizeDown} onPointerMove={onSizeMove} onPointerUp={onSizeUp} onPointerCancel={onSizeUp} onKeyDown={onSizeKey} onDoubleClick={() => { setWidth(null); saveW(null); }}>⤡</button>}
           <button type="button" className="mh-x" onClick={closeHost} aria-label="Stop and close the player" title="Stop and close the player (pause inside the player keeps it open)">×</button>
         </div>
       )}
+      {hint && <div className="mh-hint" role="status">{hint}</div>}
       {embed.kind === 'audio' && <audio key={mk} onError={onBad} onPlaying={() => setBad(false)} controls autoPlay preload="none" src={embed.src} aria-label={title} />}
       {embed.kind === 'video' && <video key={mk} onError={onBad} onPlaying={() => setBad(false)} controls autoPlay preload="none" src={embed.src} aria-label={title} playsInline />}
       {msg && <div className="mh-msg" role="alert"><span>{msg}</span><button type="button" className="btn small" onClick={() => { setBad(false); setAttempt((n) => n + 1); }}>Try again</button></div>}

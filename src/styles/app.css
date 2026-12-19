@@ -6380,6 +6380,18 @@ a.shelf-card:hover, a.card:hover, button.shelf-card:hover { transform: translate
 .media-host.docked.is-audio { width: min(86vw, 340px); }
 .mh-bar { display: flex; align-items: center; gap: 6px; padding: 4px 6px 4px 10px; font-size: .78rem; background: var(--surface, #111); }
 .mh-title { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--text); text-decoration: none; }
+/* Pack D – Item 8: marquee scroll for long titles in the docked player */
+@keyframes mh-marquee {
+  0% { transform: translateX(0); }
+  100% { transform: translateX(calc(-100% - 20px)); }
+}
+.mh-title.scrolling { text-overflow: clip; }
+.mh-title.scrolling span { display: inline-block; padding-right: 20px; animation: mh-marquee 8s linear infinite; }
+.mh-title.scrolling:focus span { animation-play-state: paused; }
+@media (hover: hover) { .mh-title.scrolling:hover span { animation-play-state: paused; } }
+/* Pack D – Item 8a: instruction hint that flashes over the docked player */
+.mh-hint { position: absolute; left: 0; right: 0; top: 0; z-index: 3; padding: 8px 12px; background: var(--glass-strong, rgba(0,0,0,.85)); backdrop-filter: blur(6px); color: var(--text, #fff); font-size: .78rem; text-align: center; border-radius: 12px 12px 0 0; pointer-events: none; animation: mh-hint-fade 3s ease-out forwards; }
+@keyframes mh-hint-fade { 0%, 70% { opacity: 1; } 100% { opacity: 0; } }
 .mh-x { flex: none; width: 28px; height: 28px; border-radius: 50%; border: 0; background: transparent; color: var(--text); font-size: 1.2rem; line-height: 1; cursor: pointer; }
 .mh-x:focus-visible { background: color-mix(in srgb, var(--text) 14%, transparent); }
 @media (hover: hover) { .mh-x:hover { background: color-mix(in srgb, var(--text) 14%, transparent); } }
