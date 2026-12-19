@@ -558,7 +558,7 @@ kbd {
   }
   .main {
     margin-left: var(--rail-w);
-    padding-bottom: calc(32px + var(--host-h, 0px));
+    padding-bottom: calc(32px + var(--player-h, 0px) + var(--host-h, 0px));
   }
   .shell.quiet .main {
     margin-left: 0;
@@ -3694,7 +3694,7 @@ html[data-atm] .reader::before { opacity: 0.13; }
 
 /* small links under the daily reflection */
 .home-extras { display: flex; flex-wrap: wrap; justify-content: center; gap: 4px 14px; max-width: 720px; width: 100%; margin: 0 auto 8px; font-size: .8rem; text-align: center; }
-.home-extras a, .home-extras button { color: var(--muted); background: none; border: 0; padding: 2px 0; cursor: pointer; text-decoration: none; font: inherit; }
+.home-extras a, .home-extras button { color: var(--muted); background: none; border: 0; padding: 2px 0; cursor: pointer; text-decoration: none; font: inherit; flex-shrink: 0; }
 .home-extras button:disabled { opacity: .7; cursor: default; }
 @media (max-height: 700px) { .home-extras { gap: 2px 12px; margin-bottom: 4px; font-size: .76rem; } }
 
@@ -4314,12 +4314,12 @@ pre.code, pre { white-space: pre-wrap; overflow-wrap: anywhere; }
 .fold-list .t { font-weight: 600; } .fold-list .d { grid-column: 1; font-size: .84rem; color: var(--muted); } .fold-list .go { grid-row: 1 / span 2; grid-column: 2; align-self: center; color: var(--muted); }
 @media (prefers-reduced-motion: reduce) { .fold-chev { transition: none; } }
 
-/* Today: the two things people tap most are big, and the day's star sits in the corner */
-.home-cta { display: flex; gap: 10px; justify-content: center; width: 100%; margin: 4px 0 8px; flex-basis: 100%; }
-.home-extras a.cta-main, .home-extras button.cta-main { flex: 1; max-width: 220px; display: flex; align-items: center; justify-content: center; gap: 6px; min-height: 48px; padding: 10px 14px; border-radius: 999px; background: color-mix(in srgb, var(--accent) 16%, var(--surface)); border: 1px solid color-mix(in srgb, var(--accent) 45%, transparent); color: var(--text); font-weight: 600; font-size: .95rem; text-decoration: none; }
+/* Today: quick-action chips — small pills that yield to the three texts */
+.home-cta { display: flex; flex-wrap: wrap; gap: 6px; justify-content: center; width: 100%; margin: 4px 0 8px; flex-basis: 100%; flex-shrink: 1; overflow: hidden; min-height: 0; }
+.home-extras a.cta-chip, .home-extras button.cta-chip { display: inline-flex; align-items: center; gap: 4px; padding: 4px 10px; border-radius: 999px; border: 1px solid var(--border); background: none; color: var(--muted); font-size: .82rem; font-weight: 400; text-decoration: none; white-space: nowrap; cursor: pointer; }
 .home-tools-left { position: absolute; top: 10px; left: 10px; z-index: 5; }
 .fav-star { font-size: 1.5rem; line-height: 1; } .fav-star[aria-pressed='true'] { color: #d9a21b; }
-@media (max-height: 700px) { .home-extras a.cta-main, .home-extras button.cta-main { min-height: 44px; } }
+@media (max-height: 480px) { .home-cta { display: none; } }
 
 /* ---- Polish: one consistent, softer look across the app ---- */
 .page { max-width: 880px; }

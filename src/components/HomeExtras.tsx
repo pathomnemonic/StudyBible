@@ -57,9 +57,9 @@ export default function HomeExtras({ date, season, ref, label, onRandom }: { dat
   return (
     <div className="home-extras">
       <div className="home-cta">
-        <Link to={`/pray/readings/${date}`} className="cta-main">📖 Mass readings</Link>
-        <Link to={`/card?d=${date}`} className="cta-main">🖼 Today’s card</Link>
-        {onRandom && <button onClick={onRandom} className="cta-main">🎲 Random verse</button>}
+        <Link to={`/pray/readings/${date}`} className="cta-chip">📖 Mass readings</Link>
+        <Link to={`/card?d=${date}`} className="cta-chip">🖼 Today’s card</Link>
+        {onRandom && <button onClick={onRandom} className="cta-chip">🎲 Random verse</button>}
       </div>
       {season2 && <Link to={`/study/path/${season2[0]}`}>{season2[1]} (study path)</Link>}
       {season !== 'ordinary' && <button onClick={listen} aria-pressed={playing}>{playing ? '■ Stop' : '♪ Listen: chant and hymns for the season'}</button>}
