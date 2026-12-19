@@ -75,9 +75,30 @@ export function backupDue(o: { records: number; signedIn: boolean }): boolean {
   return Date.now() - since > (s.lastBackup ? 14 : 3) * DAY;
 }
 
+/** Count only the items the owner would recognise as things they deliberately saved. */
+async function userItemCount(): Promise<number> {
+  const counts = await Promise.all([
+    db.notes.count(),
+    db.highlights.count(),
+    db.bookmarks.count(),
+    db.collections.count(),
+    db.userXrefs.count(),
+    db.journal.count(),
+    db.userPlans.count(),
+    db.saved.count(),
+    db.media.count(),
+    db.userLinks.count(),
+    db.memory.count(),
+    db.userBooks.count(),
+    db.userAudio.count(),
+    db.cache.where('key').startsWith('daily-fav:').count(),
+  ]);
+  return counts.reduce((a, b) => a + b, 0);
+}
+
 export function useRecordCount(): number {
   const [n, setN] = useState(0);
-  useEffect(() => { let live = true; const f = () => localDataCount().then((c) => live && setN(c)).catch(() => {}); f(); const t = window.setInterval(f, 60000); return () => { live = false; window.clearInterval(t); }; }, []);
+  useEffect(() => { let live = true; const f = () => userItemCount().then((c) => live && setN(c)).catch(() => {}); f(); const t = window.setInterval(f, 60000); return () => { live = false; window.clearInterval(t); }; }, []);
   return n;
 }
 

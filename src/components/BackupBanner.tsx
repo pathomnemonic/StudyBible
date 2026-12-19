@@ -16,7 +16,7 @@ export default function BackupBanner() {
   const save = async () => { try { const how = await saveBackupFile(); setMsg(how === 'shared' ? 'Saved. Keep that file somewhere safe.' : 'Downloaded. Keep that file somewhere safe.'); window.setTimeout(() => setGone(true), 2500); } catch { /* cancelled */ } };
   return (
     <div className="backup-banner" role="note">
-      <span><strong>Back up your notes.</strong> They live only in this browser. {records.toLocaleString()} items would be lost if its storage were cleared.</span>
+      <span><strong>Back up your notes.</strong> They live only in this browser. {records.toLocaleString()} notes, highlights, and saved items would be lost if its storage were cleared.</span>
       {msg ? <span role="status">{msg}</span> : (
         <span className="row" style={{ gap: 6 }}>
           <button className="btn small primary" onClick={save}>Save a backup</button>
