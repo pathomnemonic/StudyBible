@@ -487,7 +487,7 @@ kbd {
   display: none;
 }
 .main {
-  padding-bottom: calc(var(--tabs-h) + env(safe-area-inset-bottom) + 8px + var(--host-h, 0px));
+  padding-bottom: calc(var(--tabs-h) + env(safe-area-inset-bottom) + 8px + var(--player-h, 0px) + var(--host-h, 0px));
 }
 .shell.quiet .tabs {
   display: none;
@@ -1737,17 +1737,29 @@ a.card {
   margin: 0 0 0.9em;
 }
 .player {
-  position: sticky;
+  position: fixed;
+  left: 0;
+  right: 0;
   bottom: calc(var(--tabs-h) + env(safe-area-inset-bottom));
   background: color-mix(in srgb, var(--surface) 95%, transparent);
   backdrop-filter: blur(12px);
   border-top: 1px solid var(--border);
   padding: 8px 14px;
-  z-index: 35;
+  z-index: 50;
 }
 @media (min-width: 900px) {
   .player {
     bottom: 0;
+  }
+}
+/* Pack A – Item 4: on narrow screens, collapse skip-button labels and speed
+   selector so the title link always has room to show text. */
+.player .row.between > .icon-btn {
+  flex-shrink: 0;
+}
+@media (max-width: 359px) {
+  .player .row.between > select[aria-label="Playback speed"] {
+    display: none;
   }
 }
 .hero {

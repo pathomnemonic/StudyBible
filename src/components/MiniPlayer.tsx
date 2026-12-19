@@ -44,7 +44,7 @@ export default function MiniPlayer() {
   return (
     <>{live}<div className="player" ref={box} role="region" aria-label="Audio player" title="Keys while the player has focus: K play or pause, J back, L forward" onKeyDown={onKey}>
       <div className="row between">
-        <Link to={p.current.link ?? `/listen/episode/${p.current.id}`} className="small" style={{ flex: 1, minWidth: 0, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+        <Link to={p.current.link ?? `/listen/episode/${p.current.id}`} className="small" style={{ flex: 1, minWidth: 'clamp(80px, 30vw, 200px)', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
           {p.current.title}
         </Link>
         <button className="icon-btn" onClick={() => p.skip(-p.back)} aria-label={`Back ${p.back} seconds`}>−{p.back}</button>
